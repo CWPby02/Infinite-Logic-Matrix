@@ -1,201 +1,313 @@
 package com.cwp.videostudio
 
 import android.os.Bundle
-import android.util.Base64
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 
-private val Ink = Color(0xFF20242B)
-private val Muted = Color(0xFF858B95)
-private val Paper = Color(0xFFF5F6F8)
-private val Yellow = Color(0xFFF2C94C)
-private val SoftYellow = Color(0xFFFFF8DF)
-private val Border = Color(0xFFE7E9ED)
-private val DarkEditor = Color(0xFF17191F)
-private val Green = Color(0xFF29965A)
-
-private const val STARTER_HTML = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F2C94C;color:#17191F;font-family:Arial}main{text-align:center;padding:24px}h1{font-size:clamp(34px,9vw,64px);letter-spacing:-2px;margin:0;font-weight:900}p{font-size:15px}</style></head><body><main><h1>HELLO CWP</h1><p>Your creative code starts here.</p></main></body></html>"""
-
-private enum class Tab(val label: String, val icon: String) {
-    HOME("Home", "⌂"), CODING("Coding", "</>"), EDITOR("Editor", "▣"), ASSETS("Assets", "◇"), PROJECTS("Projects", "▤")
-}
+private val Blue = Color(0xFF2457C5)
+private val BlueDark = Color(0xFF173B88)
+private val BlueSoft = Color(0xFFEAF0FF)
+private val Ink = Color(0xFF172033)
+private val Muted = Color(0xFF667085)
+private val Canvas = Color(0xFFF5F7FB)
+private val Line = Color(0xFFE3E8F1)
+private val Green = Color(0xFF16834A)
+private val Red = Color(0xFFB42318)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = Ink, onPrimary = Color.White, secondary = Yellow, background = Paper, surface = Color.White, onSurface = Ink)) {
-                Surface(Modifier.fillMaxSize(), color = Paper) { CwpApp() }
+            MaterialTheme(colorScheme = lightColorScheme(primary = Blue, onPrimary = Color.White, background = Canvas, surface = Color.White, onSurface = Ink)) {
+                Surface(Modifier.fillMaxSize(), color = Canvas) { InfiniteMatrixApp() }
             }
         }
     }
 }
 
 @Composable
-private fun CwpApp() {
-    var tab by remember { mutableStateOf(Tab.HOME) }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 18.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).background(Yellow, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Text("C", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Black) }
-            Spacer(Modifier.width(10.dp))
+private fun InfiniteMatrixApp() {
+    var activeMode by rememberSaveable { mutableStateOf<GameMode?>(null) }
+    var timed by rememberSaveable { mutableStateOf(false) }
+    var puzzle by remember { mutableStateOf<Puzzle?>(null) }
+    var score by rememberSaveable { mutableIntStateOf(0) }
+    var streak by rememberSaveable { mutableIntStateOf(0) }
+    var level by rememberSaveable { mutableIntStateOf(1) }
+    var seconds by rememberSaveable { mutableIntStateOf(60) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    var wasCorrect by remember { mutableStateOf(false) }
+    var paused by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(activeMode, timed, paused, feedback) {
+        while (activeMode != null && timed && !paused && feedback == null && seconds > 0) {
+            delay(1000)
+            seconds -= 1
+        }
+        if (seconds <= 0 && activeMode != null) {
+            feedback = "Time is up! Your score: $score"
+            wasCorrect = false
+        }
+    }
+
+    fun newPuzzle() {
+        val mode = activeMode ?: return
+        puzzle = PuzzleEngine.generate(mode, level)
+        selected = null
+        feedback = null
+    }
+
+    fun start(mode: GameMode) {
+        activeMode = mode
+        score = 0
+        streak = 0
+        level = 1
+        seconds = 60
+        paused = false
+        puzzle = PuzzleEngine.generate(mode, 1)
+        selected = null
+        feedback = null
+    }
+
+    fun submit(choice: String) {
+        if (feedback != null) return
+        selected = choice
+        val correct = choice == puzzle?.answer
+        wasCorrect = correct
+        if (correct) {
+            score += 10
+            streak += 1
+            if (streak % 5 == 0) level += 1
+            if (timed) seconds += 5
+            feedback = "Correct! +10 points"
+        } else {
+            streak = 0
+            if (timed) seconds = (seconds - 3).coerceAtLeast(0)
+            feedback = "Not quite. Correct answer: ${puzzle?.answer}"
+        }
+    }
+
+    if (activeMode == null) {
+        HomeScreen(score = score, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start)
+    } else {
+        GameScreen(
+            mode = activeMode!!,
+            puzzle = puzzle,
+            score = score,
+            streak = streak,
+            level = level,
+            timed = timed,
+            seconds = seconds,
+            selected = selected,
+            feedback = feedback,
+            wasCorrect = wasCorrect,
+            paused = paused,
+            onPause = { paused = !paused },
+            onBack = { activeMode = null; puzzle = null; feedback = null },
+            onAnswer = ::submit,
+            onNext = ::newPuzzle
+        )
+    }
+}
+
+@Composable
+private fun HomeScreen(score: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).background(Blue, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                Text("IM", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("CODE WITH PIYUSH", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-                Text("VIDEO STUDIO", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("INFINITE LOGIC", color = Muted, fontSize = 10.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
+                Text("MATRIX", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .5.sp)
             }
-            Text("OFFLINE READY", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        }
-        Box(Modifier.weight(1f)) {
-            when (tab) {
-                Tab.HOME -> HomeScreen { tab = it }
-                Tab.CODING -> CodingScreen()
-                Tab.EDITOR -> FeatureScreen("Video Editor", "Build and arrange your video scenes.", listOf("Multi-track timeline", "Trim and split", "Transitions and effects", "Audio controls"))
-                Tab.ASSETS -> FeatureScreen("Asset Library", "Your reusable creative resources.", listOf("Fonts", "Sound effects", "Backgrounds", "Saved templates"))
-                Tab.PROJECTS -> FeatureScreen("Projects", "Continue your recent work.", listOf("Recent projects", "Drafts", "Saved scenes", "Export history"))
+            Surface(color = BlueSoft, shape = RoundedCornerShape(20.dp)) {
+                Text("v0.1", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
-        NavigationBar(containerColor = Color.White, tonalElevation = 3.dp) {
-            Tab.values().forEach { item ->
-                NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.icon, fontSize = 17.sp, fontWeight = FontWeight.Bold) }, label = { Text(item.label, fontSize = 9.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = SoftYellow, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Muted, unselectedTextColor = Muted))
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("Train your logic.", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp)
+            Text("One matrix at a time. Keep your mind moving.", color = Muted, fontSize = 13.sp)
         }
-    }
-}
-
-@Composable
-private fun HomeScreen(open: (Tab) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("CREATIVE WORKSPACE", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-        Text("Make something\nremarkable.", color = Ink, fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Your tools for coding videos and creative editing.", color = Muted, fontSize = 13.sp)
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Yellow)) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("START CREATING", color = Ink.copy(alpha = .65f), fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-                Text("Coding Studio", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Write code, preview it live and create a coding scene.", color = Ink, fontSize = 12.sp)
-                Button(onClick = { open(Tab.CODING) }, colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White), shape = RoundedCornerShape(11.dp)) { Text("Open Coding Studio") }
-            }
-        }
-        Text("WORKSPACE", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        listOf(Triple("Video Editor", "Arrange clips and build videos", Tab.EDITOR), Triple("Asset Library", "Fonts, sounds and backgrounds", Tab.ASSETS), Triple("Projects", "Drafts and recent work", Tab.PROJECTS)).forEach { entry ->
-            Surface(onClick = { open(entry.third) }, color = Color.White, shape = RoundedCornerShape(15.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
-                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(40.dp).background(SoftYellow, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) { Text(entry.third.icon, color = Ink, fontWeight = FontWeight.Bold) }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(entry.first, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(entry.second, color = Muted, fontSize = 11.sp) }
-                    Text("›", color = Muted, fontSize = 23.sp)
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Blue)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Text("YOUR PROGRESS", color = Color.White.copy(alpha = .75f), fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StatItem("BEST SCORE", score.toString(), Modifier.weight(1f))
+                    StatItem("CURRENT LEVEL", level.toString(), Modifier.weight(1f))
                 }
-            }
-        }
-        Text("UI FOUNDATION BUILD · Some editing and export tools are still under development.", color = Muted, fontSize = 10.sp)
-    }
-}
-
-@Composable
-private fun CodingScreen() {
-    var code by remember { mutableStateOf(STARTER_HTML) }
-    var preview by remember { mutableStateOf(STARTER_HTML) }
-    var shorts by remember { mutableStateOf(true) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("CODING STUDIO", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-            Text("Code. Preview. Create.", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(true, false).forEach { value ->
-                Surface(onClick = { shorts = value }, color = if (shorts == value) SoftYellow else Color.White, shape = RoundedCornerShape(10.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (shorts == value) Yellow else Border)) {
-                    Text(if (value) "SHORTS · 9:16" else "LONG · 16:9", Modifier.padding(horizontal = 13.dp, vertical = 10.dp), color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("LIVE PREVIEW", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp)
-            Text(if (shorts) "9:16 CANVAS" else "16:9 CANVAS", color = Muted, fontSize = 9.sp)
-        }
-        Card(shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
-            Box(Modifier.fillMaxWidth().padding(10.dp), contentAlignment = Alignment.Center) {
-                val canvas = if (shorts) Modifier.fillMaxWidth(.65f).aspectRatio(9f / 16f) else Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                Box(canvas.background(Yellow, RoundedCornerShape(10.dp))) { HtmlPreview(preview, Modifier.fillMaxSize()) }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { preview = code }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Yellow, contentColor = Ink), shape = RoundedCornerShape(10.dp)) { Text("Run Preview") }
-            OutlinedButton(onClick = { code = STARTER_HTML; preview = STARTER_HTML }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) { Text("Reset Sample", color = Ink) }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("CODE EDITOR", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp)
-            Text("HTML · CSS · JS", color = Muted, fontSize = 9.sp)
-        }
-        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = DarkEditor)) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    listOf(Color(0xFFE66B63), Yellow, Green).forEach { Box(Modifier.padding(end = 5.dp).size(7.dp).background(it, CircleShape)) }
-                    Text("index.html", color = Color(0xFFB6BBC5), fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    Column(Modifier.weight(1f)) {
+                        Text("Time Attack", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("60 seconds • +5 correct • −3 incorrect", color = Color.White.copy(alpha = .78f), fontSize = 10.sp)
+                    }
+                    Switch(checked = timed, onCheckedChange = onTimedChange, colors = SwitchDefaults.colors(checkedThumbColor = Blue, checkedTrackColor = Color.White, uncheckedThumbColor = Color.White, uncheckedTrackColor = BlueDark))
                 }
-                Spacer(Modifier.height(10.dp))
-                BasicTextField(value = code, onValueChange = { code = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp, max = 420.dp).verticalScroll(rememberScrollState()), textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFE5E7EB), fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 17.sp), decorationBox = { inner -> Box { if (code.isEmpty()) Text("Start writing your code…", color = Muted); inner() } })
             }
         }
-        Text("DESIGN PREVIEW · Syntax highlighting, line numbers, MP4 recording and audio sync are not implemented yet.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("CHOOSE A CHALLENGE", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+            Spacer(Modifier.weight(1f))
+            Text("4 MODES", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        GameMode.values().forEachIndexed { index, mode ->
+            ModeCard(mode = mode, index = index + 1, onClick = { onStart(mode) })
+        }
+        Text("OFFLINE READY  •  NO ACCOUNT REQUIRED", Modifier.fillMaxWidth(), color = Muted, fontSize = 9.sp, letterSpacing = .8.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-private fun FeatureScreen(title: String, subtitle: String, items: List<String>) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("CWP WORKSPACE", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-        Text(title, color = Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = Muted, fontSize = 13.sp)
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Yellow)) {
-            Box(Modifier.fillMaxWidth().height(125.dp), contentAlignment = Alignment.Center) { Text(title.uppercase(), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp) }
-        }
-        Text("WORKSPACE SECTIONS", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        items.forEachIndexed { index, item ->
-            Surface(color = Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
-                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(30.dp).background(SoftYellow, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) { Text((index + 1).toString().padStart(2, '0'), color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-                    Spacer(Modifier.width(12.dp)); Text(item, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-        Text("DESIGN PREVIEW · Functional tools for this workspace will be added in later builds.", color = Muted, fontSize = 10.sp)
+private fun StatItem(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.background(Color.White.copy(alpha = .12f), RoundedCornerShape(12.dp)).padding(11.dp)) {
+        Text(label, color = Color.White.copy(alpha = .7f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 
 @Composable
-private fun HtmlPreview(html: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    AndroidView(modifier = modifier, factory = {
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
-            setBackgroundColor(android.graphics.Color.rgb(242, 201, 76))
+private fun ModeCard(mode: GameMode, index: Int, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Color.White, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Line), shadowElevation = 1.dp) {
+        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).background(BlueSoft, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                Text(mode.symbol, color = Blue, fontSize = if (mode.symbol.length > 1) 16.sp else 24.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(mode.title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(mode.subtitle, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Text("›", color = Blue, fontSize = 27.sp, fontWeight = FontWeight.Light)
         }
-    }, update = { view ->
-        val encoded = Base64.encodeToString(html.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-        view.loadData(encoded, "text/html; charset=utf-8", "base64")
-    }, onRelease = { it.destroy() })
+    }
+}
+
+@Composable
+private fun GameScreen(
+    mode: GameMode, puzzle: Puzzle?, score: Int, streak: Int, level: Int, timed: Boolean, seconds: Int,
+    selected: String?, feedback: String?, wasCorrect: Boolean, paused: Boolean,
+    onPause: () -> Unit, onBack: () -> Unit, onAnswer: (String) -> Unit, onNext: () -> Unit
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("‹", Modifier.clickable(onClick = onBack).padding(end = 12.dp), color = Blue, fontSize = 32.sp)
+            Column(Modifier.weight(1f)) {
+                Text(mode.title.uppercase(), color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+                Text("Level $level", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            if (timed) {
+                Surface(color = if (seconds <= 15) Color(0xFFFFE8E6) else BlueSoft, shape = RoundedCornerShape(12.dp)) {
+                    Text("$seconds s", Modifier.padding(horizontal = 13.dp, vertical = 9.dp), color = if (seconds <= 15) Red else Blue, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            SmallStat("SCORE", score.toString(), Modifier.weight(1f))
+            SmallStat("STREAK", streak.toString(), Modifier.weight(1f))
+            SmallStat("LEVEL", level.toString(), Modifier.weight(1f))
+        }
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("SOLVE THE CHALLENGE", color = Blue, fontSize = 10.sp, letterSpacing = 1.3.sp, fontWeight = FontWeight.ExtraBold)
+                Text(puzzle?.question.orEmpty(), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                if (puzzle?.cells?.isNotEmpty() == true) {
+                    MatrixGrid(puzzle.cells)
+                } else {
+                    Box(Modifier.fillMaxWidth().background(BlueSoft, RoundedCornerShape(14.dp)).padding(vertical = 26.dp), contentAlignment = Alignment.Center) {
+                        Text(puzzle?.question.orEmpty(), color = BlueDark, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    }
+                }
+                Text(puzzle?.hint.orEmpty(), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            }
+        }
+        Text("SELECT YOUR ANSWER", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+        val choices = puzzle?.choices.orEmpty()
+        choices.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { choice ->
+                    val isSelected = selected == choice
+                    Surface(
+                        onClick = { onAnswer(choice) },
+                        modifier = Modifier.weight(1f).height(56.dp),
+                        enabled = feedback == null && !paused,
+                        color = if (isSelected) BlueSoft else Color.White,
+                        shape = RoundedCornerShape(13.dp),
+                        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) Blue else Line)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(choice, color = if (isSelected) Blue else Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        if (feedback != null) {
+            Card(shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = if (wasCorrect) Color(0xFFE9F7EF) else Color(0xFFFFF0EF))) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(feedback, color = if (wasCorrect) Green else Red, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(puzzle?.explanation.orEmpty(), color = Ink, fontSize = 12.sp, lineHeight = 17.sp)
+                    if (timed && seconds <= 0) {
+                        Text("Run finished. Go back to choose another challenge.", color = Muted, fontSize = 11.sp)
+                    } else {
+                        Button(onClick = onNext, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Blue), shape = RoundedCornerShape(11.dp)) {
+                            Text("Next Challenge")
+                        }
+                    }
+                }
+            }
+        }
+        if (timed && feedback == null) {
+            OutlinedButton(onClick = onPause, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
+                Text(if (paused) "Resume timer" else "Pause timer", color = Blue)
+            }
+        }
+        Text("PUZZLES ARE GENERATED ON YOUR DEVICE", Modifier.fillMaxWidth(), color = Muted, fontSize = 9.sp, textAlign = TextAlign.Center, letterSpacing = .6.sp)
+    }
+}
+
+@Composable
+private fun SmallStat(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, color = Color.White, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Line)) {
+        Column(Modifier.padding(11.dp)) {
+            Text(label, color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+private fun MatrixGrid(cells: List<String>) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        cells.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { value ->
+                    Box(Modifier.weight(1f).aspectRatio(1.45f).background(if (value == "?") BlueSoft else Canvas, RoundedCornerShape(12.dp)).border(1.dp, if (value == "?") Blue.copy(alpha = .35f) else Line, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                        Text(value, color = if (value == "?") Blue else Ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+        }
+    }
 }
