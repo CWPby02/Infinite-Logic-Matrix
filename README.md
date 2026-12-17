@@ -1,49 +1,41 @@
 # Infinite Logic Matrix
 
-An offline-first brain-training puzzle and basic-math game built with **Flutter + Dart**.
+An offline-first logic and mathematics puzzle game for Android, built with **Kotlin + Jetpack Compose**.
 
-## Product direction
+## Product
 - **App name:** Infinite Logic Matrix
-- **Framework:** Flutter
-- **Language:** Dart
-- **Visual theme:** Classic Blue + White Android app UI
-- **Experience:** Clean, readable, responsive, accessible and distraction-free
-- **Core principle:** Zero Repetition — generate fresh puzzles with validated solutions.
+- **Platform:** Android
+- **Framework:** Native Android / Jetpack Compose
+- **Visual theme:** Classic Blue + White
+- **Core principle:** Fresh on-device puzzles with known answers and explanations.
 
 ## Game modes
-1. **The Missing Link** — Find missing values by identifying row/column patterns and arithmetic relationships.
-2. **Cross-Sum Grid** — Complete a number matrix so every row and column matches its target sum.
-3. **Binary Logic Matrix** — Fill a 0/1 grid while satisfying line-balance and sequence constraints.
-4. **Find the Sign** — Select missing arithmetic operators to make each equation valid.
+1. **The Missing Link** — Find a missing value by identifying a consistent row pattern.
+2. **Cross-Sum Grid** — Complete a 2×2 number matrix using row and column totals.
+3. **Binary Logic Matrix** — Complete a 0/1 matrix using row and column conditions.
+4. **Find the Sign** — Select +, −, × or ÷ to make an equation correct.
 
-## Infinite progression
-- Start with small 2×2 puzzles and progressively introduce 3×3, 4×4 and 5×5 grids.
-- Introduce arithmetic rules gradually, then combine rules in later stages.
-- Time Attack starts at 60 seconds: +5 seconds for a correct solution and -3 seconds for an incorrect one.
-- Adaptive difficulty responds to performance. A streak of five correct answers can increase number ranges; repeated difficulty can reduce complexity.
-- Puzzle generation must always include a verified solution, uniqueness checks where applicable, and a reliable answer validator. Random numbers alone are not sufficient.
+## Available in the first playable build
+- Blue-and-white home screen and four selectable game modes.
+- On-device puzzle generation; core play does not require internet.
+- Multiple-choice answers with immediate feedback and explanations.
+- Score, best score, streak and level tracking during the current installation.
+- Optional Time Attack: starts at 60 seconds, correct answer +5 seconds, incorrect answer −3 seconds.
+- Five consecutive correct answers increase the level and number range.
+- Initial generator tests covering answer availability and mode-specific rules.
 
-## Proposed app structure
-- Home / mode selection
-- Game screen
-- Pause and result screens
-- Progress and best-score history
-- Settings (sound, haptics, difficulty preferences)
+## Planned improvements
+- Expand matrices from 2×2 to 3×3, 4×4 and 5×5.
+- Add more pattern families, layered constraints and more robust uniqueness validation.
+- Persist progress and settings across app restarts.
+- Add a proper pause/results flow, sound and haptics settings.
+- Broaden automated tests and verify on real Android devices, including lower-memory phones.
 
 ## Technical principles
-- Offline-first: core gameplay must work without an internet connection.
-- No paid API or subscription dependency.
-- Separate puzzle generators, validators, game state, and UI widgets.
-- Use deterministic seeds in tests so generated puzzle cases can be reproduced.
-- Keep animations smooth and lightweight for entry-level Android devices.
+- Offline-first; no paid API or subscription dependency.
+- Keep puzzle logic separate from UI.
+- Lightweight layouts and readable touch targets.
+- Every generated puzzle carries its expected answer and an explanation.
 
-## Development status
-This repository previously contained an early Kotlin/Jetpack Compose Video Studio prototype. That work is paused. The new product direction is Flutter-based Infinite Logic Matrix. The legacy Android files are retained temporarily so the migration is non-destructive; they are not the implementation target for this game.
-
-## Planned implementation order
-1. Flutter project foundation and blue/white design system.
-2. Home screen and navigation between four modes.
-3. Puzzle models, generators, validators and unit tests.
-4. Missing Link mode, then Cross-Sum, Binary Logic and Find the Sign.
-5. Timer, scoring, adaptive difficulty and local progress.
-6. Android build, device testing, accessibility and performance checks.
+## Build
+The GitHub Actions workflow builds a debug APK on each push and uploads it as the **Infinite-Logic-Matrix-debug** artifact. Open the repository's Actions tab, select the latest successful run, and download its artifact.
