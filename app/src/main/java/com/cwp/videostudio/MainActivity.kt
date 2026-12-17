@@ -77,7 +77,7 @@ private fun CwpApp() {
         }
         NavigationBar(containerColor = Color.White, tonalElevation = 3.dp) {
             Tab.values().forEach { item ->
-                NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.icon, fontSize = 17.sp, fontWeight = FontWeight.Bold) }, label = { Text(item.label, fontSize = 9.sp) }, colors = NavigationBarItemDefaults.colors(selectedIndicatorColor = SoftYellow, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Muted, unselectedTextColor = Muted))
+                NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Text(item.icon, fontSize = 17.sp, fontWeight = FontWeight.Bold) }, label = { Text(item.label, fontSize = 9.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = SoftYellow, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Muted, unselectedTextColor = Muted))
             }
         }
     }
