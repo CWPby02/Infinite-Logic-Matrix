@@ -51,6 +51,7 @@ private fun InfiniteMatrixApp() {
     var timed by rememberSaveable { mutableStateOf(false) }
     var puzzle by remember { mutableStateOf<Puzzle?>(null) }
     var score by rememberSaveable { mutableIntStateOf(0) }
+    var bestScore by rememberSaveable { mutableIntStateOf(0) }
     var streak by rememberSaveable { mutableIntStateOf(0) }
     var level by rememberSaveable { mutableIntStateOf(1) }
     var seconds by rememberSaveable { mutableIntStateOf(60) }
@@ -96,6 +97,7 @@ private fun InfiniteMatrixApp() {
         wasCorrect = correct
         if (correct) {
             score += 10
+            bestScore = maxOf(bestScore, score)
             streak += 1
             if (streak % 5 == 0) level += 1
             if (timed) seconds += 5
@@ -108,7 +110,7 @@ private fun InfiniteMatrixApp() {
     }
 
     if (activeMode == null) {
-        HomeScreen(score = score, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start)
+        HomeScreen(bestScore = bestScore, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start)
     } else {
         GameScreen(
             mode = activeMode!!,
@@ -131,7 +133,7 @@ private fun InfiniteMatrixApp() {
 }
 
 @Composable
-private fun HomeScreen(score: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit) {
+private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).background(Blue, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -154,7 +156,7 @@ private fun HomeScreen(score: Int, level: Int, timed: Boolean, onTimedChange: (B
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Text("YOUR PROGRESS", color = Color.White.copy(alpha = .75f), fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatItem("BEST SCORE", score.toString(), Modifier.weight(1f))
+                    StatItem("BEST SCORE", bestScore.toString(), Modifier.weight(1f))
                     StatItem("CURRENT LEVEL", level.toString(), Modifier.weight(1f))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
