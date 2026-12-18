@@ -34,8 +34,8 @@ class PuzzleEngineTest {
             val b = p.cells[1].toInt()
             val c = p.cells[2].toInt()
             val d = p.answer.toInt()
-            assertTrue(p.hint.contains("Row 2 total = ${c + d}"))
-            assertTrue(p.hint.contains("Column 2 total = ${b + d}"))
+            assertTrue(p.hint.contains("Bottom row total = ${c + d}"))
+            assertTrue(p.hint.contains("Right column total = ${b + d}"))
         }
     }
 
@@ -46,8 +46,8 @@ class PuzzleEngineTest {
             val b = p.cells[1].toInt()
             val c = p.cells[2].toInt()
             val d = p.answer.toInt()
-            assertTrue(p.hint.contains("Bottom row has ${c + d} ones"))
-            assertTrue(p.hint.contains("Right column has ${b + d} ones"))
+            assertTrue(p.hint.contains("Bottom row में 1 की संख्या = ${c + d}"))
+            assertTrue(p.hint.contains("Right column में 1 की संख्या = ${b + d}"))
         }
     }
 
