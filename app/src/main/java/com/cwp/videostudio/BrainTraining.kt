@@ -336,7 +336,8 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text(codeQuestion?.category?.uppercase() ?: "CODING LOGIC", color = BTBlue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)\n                    Text(codeQuestion?.prompt ?: "पज़ल तैयार हो रहा है…", color = BTInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFFF0F4FA), RoundedCornerShape(12.dp)).padding(13.dp))
+                    Text(codeQuestion?.category?.uppercase() ?: "CODING LOGIC", color = BTBlue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(codeQuestion?.prompt ?: "पज़ल तैयार हो रहा है…", color = BTInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFFF0F4FA), RoundedCornerShape(12.dp)).padding(13.dp))
                     AnswerArea(answer, { answer = it }, feedback, correct, questionError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
@@ -348,7 +349,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                                 feedback = "बिल्कुल सही!"
                                 if (codeScore >= 3) { markDailyGoal(context); streak = prefs.getInt("streak", 0) }
                             }
-                            else feedback = "सही उत्तर: ${q.answer}"
+                            else feedback = "आपने ${answer.trim()} लिखा, लेकिन सही उत्तर ${q.answer} है। नीचे कारण और नियम देखें।"
                         }, modifier = Modifier.weight(1f), enabled = feedback == null) { Text("जाँचें") }
                         OutlinedButton(onClick = { loadCode() }, modifier = Modifier.weight(1f)) { Text("अगला पज़ल") }
                     }
