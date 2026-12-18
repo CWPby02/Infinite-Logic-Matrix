@@ -293,7 +293,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("Math Challenge", "Coding Logic", "Memory Grid").forEach { tab ->
+            listOf("Math Challenge", "Coding Logic", "Memory Grid", "More Games", "Mini Math").forEach { tab ->
                 val active = selectedTab == tab
                 Surface(onClick = { selectedTab = tab; answer = ""; feedback = null }, modifier = Modifier.weight(1f), color = if (active) BTBlue else Color.White, shape = RoundedCornerShape(10.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (active) BTBlue else BTLine)) {
                     Text(tab, Modifier.padding(vertical = 11.dp, horizontal = 3.dp), color = if (active) Color.White else BTMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -356,6 +356,8 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                     if (feedback != null) Text(codeQuestion?.explanation.orEmpty(), color = BTMuted, fontSize = 12.sp)
                 }
             }
+            "More Games" -> ExtraBrainGames()
+            "Mini Math" -> MiniMathGame()
             else -> {
                 TrainingCard(title = "MEMORY GRID", subtitle = "चमकते हुए बॉक्स याद रखें", score = "Level $memoryLevel") {
                     Text(memoryMessage, color = BTMuted, fontSize = 13.sp)
