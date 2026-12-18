@@ -108,7 +108,7 @@ private fun InfiniteMatrixApp() {
         } else {
             streak = 0
             if (timed) seconds = (seconds - 3).coerceAtLeast(0)
-            feedback = "Not quite. Correct answer: ${puzzle?.answer}"
+            feedback = "आपने $choice चुना, लेकिन सही उत्तर ${puzzle?.answer} है। नीचे तरीका देखें।"
         }
     }
 
@@ -269,12 +269,12 @@ private fun GameScreen(
                         onClick = { onAnswer(choice) },
                         modifier = Modifier.weight(1f).height(56.dp),
                         enabled = feedback == null && !paused,
-                        color = if (isSelected) BlueSoft else Color.White,
+                        color = if (isSelected && feedback != null && !wasCorrect) Color(0xFFFFE8E6) else if (isSelected) BlueSoft else Color.White,
                         shape = RoundedCornerShape(13.dp),
-                        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) Blue else Line)
+                        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected && feedback != null && !wasCorrect) Red else if (isSelected) Blue else Line)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(choice, color = if (isSelected) Blue else Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(choice, color = if (isSelected && feedback != null && !wasCorrect) Red else if (isSelected) Blue else Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -290,7 +290,7 @@ private fun GameScreen(
                         Text("Run finished. Go back to choose another challenge.", color = Muted, fontSize = 11.sp)
                     } else {
                         Button(onClick = onNext, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Blue), shape = RoundedCornerShape(11.dp)) {
-                            Text("Next Challenge")
+                            Text("अगला सवाल")
                         }
                     }
                 }
