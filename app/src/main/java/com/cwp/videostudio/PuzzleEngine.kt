@@ -28,37 +28,38 @@ object PuzzleEngine {
     }
 
     private fun missingLink(level: Int): Puzzle {
-        val max = if (level < 3) 9 else 30
+        val max = (9 + level.coerceAtLeast(1) * 7).coerceAtMost(500)
         val a = Random.nextInt(1, max + 1)
-        val step = Random.nextInt(1, if (level < 3) 5 else 10)
+        val step = Random.nextInt(1, (3 + level.coerceAtLeast(1) * 2).coerceAtMost(80))
         val c = Random.nextInt(1, max + 1)
         val answer = c + step
         return Puzzle(
             GameMode.MISSING_LINK,
             listOf(a.toString(), (a + step).toString(), c.toString(), "?"),
             "Which number completes the matrix?",
-            "Each row increases by the same amount.",
+            "Compare the change from the first cell to the second cell.",
             answer.toString(),
             options(answer),
-            "Both rows increase by $step. So $c + $step = $answer."
+            "Step 1: First row में $a से ${a + step} जाने के लिए $step जोड़ा गया।\nStep 2: वही rule दूसरी row पर लगाएँ: $c + $step = $answer।\nइसलिए सही उत्तर $answer है।"
         )
     }
 
     private fun crossSum(level: Int): Puzzle {
-        val max = if (level < 3) 9 else 20
+        val max = (9 + level.coerceAtLeast(1) * 4).coerceAtMost(100)
         val a = Random.nextInt(1, max + 1)
         val b = Random.nextInt(1, max + 1)
         val c = Random.nextInt(1, max + 1)
         val d = Random.nextInt(1, max + 1)
-        val answer = d
+        val rowTotal = c + d
+        val columnTotal = b + d
         return Puzzle(
             GameMode.CROSS_SUM,
             listOf(a.toString(), b.toString(), c.toString(), "?"),
             "Find the missing bottom-right value.",
-            "Row 2 total = ${c + d}   •   Column 2 total = ${b + d}",
-            answer.toString(),
-            options(answer),
-            "Row 2: $c + $answer = ${c + answer}. Column 2: $b + $answer = ${b + answer}."
+            "Bottom row total = $rowTotal\nRight column total = $columnTotal",
+            d.toString(),
+            options(d),
+            "Step 1: Bottom row में $c + ? = $rowTotal।\nStep 2: इसलिए ? = $rowTotal − $c = $d।\nStep 3: जाँचें: Right column में $b + $d = $columnTotal। दोनों शर्तें पूरी होती हैं।"
         )
     }
 
@@ -71,49 +72,67 @@ object PuzzleEngine {
             GameMode.BINARY_LOGIC,
             listOf(values[0].toString(), values[1].toString(), values[2].toString(), "?"),
             "Complete the final cell.",
-            "Bottom row has $rowTotal ones • Right column has $colTotal ones.",
+            "Bottom row में 1 की संख्या = $rowTotal\nRight column में 1 की संख्या = $colTotal",
             answer.toString(),
             listOf("0", "1"),
-            "The bottom row and right column both require $answer in the final cell."
+            "Bottom row: ${values[2]} + $answer = $rowTotal।\nRight column: ${values[1]} + $answer = $colTotal।\nइसलिए missing cell में $answer होना चाहिए।"
         )
     }
 
     private fun findSign(level: Int): Puzzle {
-        val a = Random.nextInt(2, if (level < 3) 10 else 20)
-        val b = Random.nextInt(2, if (level < 3) 9 else 15)
-        val operators = listOf("+", "−", "×", "÷")
-        val op = operators.random()
-        val left = when (op) {
-            "+" -> a + b
-            "−" -> a + b
-            "×" -> a * b
-            else -> a * b
+        val max = (9 + level.coerceAtLeast(1) * 3).coerceAtMost(100)
+        val op = listOf("+", "−", "×", "÷").random()
+        val left: Int
+        val right: Int
+        val result: Int
+        when (op) {
+            "+" -> {
+                left = Random.nextInt(2, max + 1)
+                right = Random.nextInt(2, max + 1)
+                result = left + right
+            }
+            "−" -> {
+                right = Random.nextInt(2, max + 1)
+                left = right + Random.nextInt(1, max + 1)
+                result = left - right
+            }
+            "×" -> {
+                left = Random.nextInt(2, max + 1)
+                right = Random.nextInt(2, max + 1)
+                result = left * right
+            }
+            else -> {
+                right = Random.nextInt(2, max + 1)
+                val quotient = Random.nextInt(2, max + 1)
+                left = right * quotient
+                result = quotient
+            }
         }
-        val right = when (op) {
-            "+" -> b
-            "−" -> b
-            "×" -> b
-            else -> b
-        }
-        val result = when (op) {
-            "+" -> left + right
-            "−" -> left - right
-            "×" -> left * right
-            else -> left / right
+        val explanation = when (op) {
+            "+" -> "जोड़ की जाँच: $left + $right = $result।"
+            "−" -> "घटाव की जाँच: $left − $right = $result।"
+            "×" -> "गुणा की जाँच: $left × $right = $result।"
+            else -> "भाग की जाँच: $left ÷ $right = $result। भाग पूरा है, remainder 0 है।"
         }
         return Puzzle(
             GameMode.FIND_SIGN,
             emptyList(),
             "$left   ?   $right   =   $result",
-            "Choose the operator that makes the equation correct.",
+            "हर operator लगाकर equation जाँचें।",
             op,
-            operators.shuffled(),
-            "The missing operator is $op."
+            listOf("+", "−", "×", "÷").shuffled(),
+            "सही चिन्ह $op है। $explanation"
         )
     }
 
     private fun options(answer: Int): List<String> {
-        val pool = (-3..3).map { answer + it }.filter { it >= 0 && it != answer }.distinct().shuffled().take(3)
-        return (pool + answer).shuffled().map(Int::toString)
+        val candidates = linkedSetOf<String>()
+        candidates.add(answer.toString())
+        while (candidates.size < 4) {
+            val offset = Random.nextInt(-12, 13)
+            val candidate = (answer + offset).coerceAtLeast(0).toString()
+            candidates.add(candidate)
+        }
+        return candidates.shuffled()
     }
 }
