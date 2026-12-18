@@ -50,7 +50,8 @@ private data class TrainingQuestion(
     val id: String,
     val prompt: String,
     val answer: String,
-    val explanation: String
+    val explanation: String,
+    val category: String = "Logic / Output"
 )
 
 private object BrainQuestionEngine {
@@ -105,15 +106,29 @@ private object BrainQuestionEngine {
             val a = random.nextInt(2, 40)
             val b = random.nextInt(2, 25)
             val q = when (topic) {
-                "HTML" -> {
-                    val text = "Matrix-$n"
-                    TrainingQuestion("html:$n", "इस HTML का दिखाई देने वाला टेक्स्ट क्या होगा?\n\n<p id=\"item-$n\">$text</p>", text, "ब्राउज़र paragraph के अंदर का टेक्स्ट दिखाएगा: $text।")
+                "HTML" -> when (random.nextInt(10)) {
+                    0 -> TrainingQuestion("html-semantic:$n", "PROJECT TASK: एक dashboard page में मुख्य content के लिए कौन-सा semantic element सही है?", "main", "मुख्य और unique page content को <main> में रखें। Header, nav और footer अलग landmarks हैं।", "Project-based")
+                    1 -> TrainingQuestion("html-alt:$n", "DEBUG THIS: product image screen reader के लिए meaningful नहीं है। कौन-सा attribute जोड़ना चाहिए?\n<img src=\"product-$n.webp\">", "alt", "Meaningful image के लिए alt attribute में उपयोगी text दें। Decorative image के लिए alt=\"\" रखें।", "Debugging")
+                    2 -> TrainingQuestion("html-form:$n", "REAL-WORLD: checkout form में label पर tap करने से email input focus होना चाहिए। label को input से जोड़ने वाला attribute कौन-सा है?", "for", "label का for value input के id से match होना चाहिए। इससे accessibility और tap target बेहतर होते हैं।", "Real-world")
+                    3 -> TrainingQuestion("html-link:$n", "DEBUG THIS: external link नई tab में खुलता है। reverse tabnabbing से बचाने के लिए कौन-सा rel value लगाएँ?", "noopener", "target=\"_blank\" के साथ rel=\"noopener\" लगाएँ; noreferrer भी privacy के लिए जोड़ा जा सकता है।", "Debugging")
+                    4 -> TrainingQuestion("html-article:$n", "PROJECT TASK: blog listing में हर स्वतंत्र post preview को किस element में wrap करना सबसे अर्थपूर्ण है?", "article", "स्वतंत्र, दोबारा उपयोग या distribute की जा सकने वाली सामग्री के लिए <article> सही है।", "Project-based")
+                    5 -> TrainingQuestion("html-button:$n", "REAL-WORLD: cart में quantity घटाने के लिए clickable control बनाना है। केवल click handler वाले div की जगह कौन-सा native element चुनेंगे?", "button", "Action trigger के लिए <button> इस्तेमाल करें। यह keyboard, focus और screen reader व्यवहार देता है।", "Real-world")
+                    6 -> TrainingQuestion("html-table:$n", "LOGIC: marks table में column heading को data cell से अलग बताने के लिए कौन-सा cell tag सही है?", "th", "Table headings के लिए <th> और सामान्य data के लिए <td> इस्तेमाल होता है।", "Structure & Logic")
+                    7 -> TrainingQuestion("html-seo:$n", "SEO TASK: browser tab और search result title तय करने वाला element कौन-सा है?", "title", "<title> को <head> के अंदर रखें। <h1> page के visible content का heading है।", "SEO / Real-world")
+                    8 -> TrainingQuestion("html-list:$n", "PROJECT TASK: installation guide के numbered steps दिखाने हैं। कौन-सा list element चुनेंगे?", "ol", "क्रम महत्वपूर्ण हो और numbering चाहिए तो <ol> सही है; सामान्य unordered items के लिए <ul>।", "Project-based")
+                    else -> TrainingQuestion("html-lazy:$n", "REAL-WORLD: gallery की off-screen images को जरूरत के करीब load कराने के लिए कौन-सा attribute उपयोग करेंगे?", "loading", "loading=\"lazy\" browser को off-screen images को जरूरत के करीब load करने देता है।", "Performance")
                 }
-                "CSS" -> {
-                    val width = random.nextInt(40, 1_000_000)
-                    val pad = random.nextInt(2, 10_000)
-                    val total = width + pad * 2
-                    TrainingQuestion("css:$width:$pad", "इस CSS में कुल rendered width कितनी होगी?\n\n.box {\n  width: ${width}px;\n  padding: 0 ${pad}px;\n  box-sizing: content-box;\n}", "$total", "content-box में कुल चौड़ाई = width + दोनों तरफ की padding = $width + $pad + $pad = $total px।")
+                "CSS" -> when (random.nextInt(10)) {
+                    0 -> TrainingQuestion("css-box:$n", "DEBUG THIS: card की declared width padding के कारण बाहर निकल रही है। predictable sizing के लिए box-sizing की कौन-सी value चुनेंगे?", "border-box", "border-box में declared width के अंदर content और padding शामिल होते हैं।", "Debugging")
+                    1 -> TrainingQuestion("css-specificity:$n", "LOGIC: दोनों rules लागू हैं। किस रंग का text होगा?\n.card p { color: blue; }\n#panel p { color: red; }\nHTML: <div id=\"panel\" class=\"card\"><p>Text</p></div>", "red", "ID selector की specificity class selector से अधिक है, इसलिए #panel p जीतता है।", "CSS Logic")
+                    2 -> TrainingQuestion("css-flex:$n", "PROJECT TASK: login panel को flex container के अंदर horizontal और vertical दोनों दिशाओं में center करना है। justify-content और align-items की values क्या होंगी?", "center, center", "justify-content main axis पर और align-items cross axis पर align करता है। दोनों center करने पर panel बीच में आएगा।", "Project-based")
+                    3 -> TrainingQuestion("css-grid:$n", "PROJECT TASK: product cards की responsive grid में equal columns बनाने के लिए grid-template-columns में कौन-सा function उपयोग करेंगे?", "repeat", "repeat() से समान columns बनाए जा सकते हैं; जैसे repeat(3, 1fr)।", "Project-based")
+                    4 -> TrainingQuestion("css-responsive:$n", "REAL-WORLD: mobile screen 600px या उससे कम होने पर navigation links को vertical stack करना है। किस CSS feature का उपयोग करेंगे?", "media query", "@media (max-width: 600px) के अंदर mobile-specific styles लिखें।", "Responsive Design")
+                    5 -> TrainingQuestion("css-overflow:$n", "DEBUG THIS: long username card से बाहर निकल रहा है। एक line में text काटकर ... दिखाने वाली property कौन-सी है?", "text-overflow", "text-overflow: ellipsis के साथ overflow: hidden और white-space: nowrap भी चाहिए।", "Debugging")
+                    6 -> TrainingQuestion("css-sticky:$n", "REAL-WORLD: article scroll करते समय section navigation viewport के top पर चिपकी रहे, लेकिन normal flow में भी रहे। position की कौन-सी value सही है?", "sticky", "position: sticky element को scroll threshold तक normal flow में रखता है और फिर चिपका देता है।", "Real-world")
+                    7 -> TrainingQuestion("css-zindex:$n", "DEBUG THIS: modal को बाकी content के ऊपर लाना है, लेकिन z-index असर नहीं कर रहा। सामान्य positioned element के लिए कौन-सी property set करनी चाहिए?", "position", "सामान्य positioned elements पर z-index लागू होता है; जैसे position: relative या fixed।", "Debugging")
+                    8 -> TrainingQuestion("css-variable:$n", "PROJECT TASK: पूरे website में brand color एक जगह से बदलना है। CSS custom property का नाम किस prefix से शुरू होता है?", "--", "CSS custom property -- से शुरू होती है, जैसे :root { --brand: #2457c5; }।", "Project-based")
+                    else -> TrainingQuestion("css-layout:$n", "REAL-WORLD: sidebar और main content को बिना float के two-dimensional layout में रखना है। कौन-सा display mode चुनेंगे?", "grid", "दो-dimensional rows और columns वाले page layout के लिए CSS Grid उपयुक्त है।", "Real-world")
                 }
                 "JavaScript", "Variables" -> {
                     val x = random.nextInt(1, 1_000_000)
@@ -321,7 +336,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text(codeQuestion?.prompt ?: "पज़ल तैयार हो रहा है…", color = BTInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFFF0F4FA), RoundedCornerShape(12.dp)).padding(13.dp))
+                    Text(codeQuestion?.category?.uppercase() ?: "CODING LOGIC", color = BTBlue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)\n                    Text(codeQuestion?.prompt ?: "पज़ल तैयार हो रहा है…", color = BTInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFFF0F4FA), RoundedCornerShape(12.dp)).padding(13.dp))
                     AnswerArea(answer, { answer = it }, feedback, correct, questionError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
