@@ -361,9 +361,9 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                                         picks = picks + idx
                                         if (idx !in targets) {
                                             memoryLevel = (memoryLevel - 1).coerceAtLeast(4)
-                                            memoryMessage = "एक बॉक्स गलत हुआ। फिर कोशिश करें।"
+                                            memoryMessage = "गलत चयन: लाल बॉक्स लक्ष्य में नहीं था। नीले बॉक्स असली pattern दिखाते हैं। याद करने के बाद अगला pattern शुरू करें।"
                                             memoryLocked = true
-                                            showingPattern = false
+                                            showingPattern = true
                                         } else if (picks.size == targets.size) {
                                             memoryMessage = "शानदार! पूरा पैटर्न सही याद रखा।"
                                             memoryLocked = true
@@ -379,13 +379,14 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                         }
                     }
                     Button(onClick = {
+                        if (memoryLocked) { picks = emptySet(); targets = emptyList(); memoryLocked = false; showingPattern = false }
                         val seen = history(context, "memory")
                         var next: List<Int>
                         var attempts = 0
                         do {
                             next = (0..15).shuffled().take(memoryLevel).sorted()
                             attempts++
-                        } while (next.joinToString(",") in seen && attempts < 500)
+                        } while (next.joinToString(",") in seen && attempts < 10000)
                         val key = next.joinToString(",")
                         if (key in seen) {
                             memoryMessage = "इस स्तर के बहुत से पैटर्न खेले जा चुके हैं। अगला स्तर आज़माएँ।"
@@ -397,9 +398,9 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             showingPattern = true
                             memoryMessage = "पैटर्न ध्यान से देखें…"
                         }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("पैटर्न दिखाएँ • $memoryLevel बॉक्स") }
-                    LaunchedEffect(showingPattern, targets) {
-                        if (showingPattern) {
+                    }, modifier = Modifier.fillMaxWidth()) { Text(if (memoryLocked) "अगला पैटर्न" else "पैटर्न दिखाएँ • $memoryLevel बॉक्स") }
+                    LaunchedEffect(showingPattern, targets, memoryLocked) {
+                        if (showingPattern && !memoryLocked) {
                             delay(1500)
                             showingPattern = false
                             memoryMessage = "अब वही $memoryLevel बॉक्स चुनें।"
