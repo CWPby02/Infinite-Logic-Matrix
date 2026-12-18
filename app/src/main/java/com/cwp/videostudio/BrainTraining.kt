@@ -206,6 +206,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
     var targets by remember { mutableStateOf<List<Int>>(emptyList()) }
     var picks by remember { mutableStateOf(setOf<Int>()) }
     var showingPattern by remember { mutableStateOf(false) }
+    var memoryLocked by remember { mutableStateOf(false) }
     var memoryMessage by remember { mutableStateOf("पैटर्न दिखाएँ पर टैप करें।") }
     var timerSeconds by rememberSaveable { mutableIntStateOf(25 * 60) }
     var timerRunning by rememberSaveable { mutableStateOf(false) }
@@ -223,10 +224,10 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
             questionError = null
         } catch (e: Exception) { questionError = e.message }
     }
-    fun loadCode() {
+    fun loadCode(forTopic: String = topic) {
         try {
-            val q = BrainQuestionEngine.coding(topic, history(context, "code_$topic"))
-            rememberQuestion(context, "code_$topic", q.id)
+            val q = BrainQuestionEngine.coding(forTopic, history(context, "code_$forTopic"))
+            rememberQuestion(context, "code_$forTopic", q.id)
             codeQuestion = q
             answer = ""
             feedback = null
@@ -293,7 +294,11 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             val q = mathQuestion ?: return@Button
                             if (feedback != null || answer.isBlank()) return@Button
                             correct = answer.trim() == q.answer
-                            if (correct) { mathScore++; feedback = "सही जवाब!"; markDailyGoal(context); streak = prefs.getInt("streak", 0) }
+                            if (correct) {
+                                mathScore++
+                                feedback = "सही जवाब!"
+                                if (mathScore >= 5) { markDailyGoal(context); streak = prefs.getInt("streak", 0) }
+                            }
                             else feedback = "सही उत्तर: ${q.answer}"
                         }, modifier = Modifier.weight(1f), enabled = feedback == null) { Text("जाँचें") }
                         OutlinedButton(onClick = { loadMath() }, modifier = Modifier.weight(1f)) { Text("अगला सवाल") }
@@ -310,7 +315,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                         DropdownMenu(expanded = dropdownOpen, onDismissRequest = { dropdownOpen = false }, modifier = Modifier.heightIn(max = 360.dp).background(Color.White)) {
                             BrainQuestionEngine.topics.forEach { item ->
                                 DropdownMenuItem(text = { Text(item) }, onClick = {
-                                    topic = item; dropdownOpen = false; loadCode()
+                                    topic = item; dropdownOpen = false; loadCode(item)
                                 })
                             }
                         }
@@ -322,7 +327,11 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             val q = codeQuestion ?: return@Button
                             if (feedback != null || answer.isBlank()) return@Button
                             correct = answer.trim() == q.answer
-                            if (correct) { codeScore++; feedback = "बिल्कुल सही!"; markDailyGoal(context); streak = prefs.getInt("streak", 0) }
+                            if (correct) {
+                                codeScore++
+                                feedback = "बिल्कुल सही!"
+                                if (codeScore >= 3) { markDailyGoal(context); streak = prefs.getInt("streak", 0) }
+                            }
                             else feedback = "सही उत्तर: ${q.answer}"
                         }, modifier = Modifier.weight(1f), enabled = feedback == null) { Text("जाँचें") }
                         OutlinedButton(onClick = { loadCode() }, modifier = Modifier.weight(1f)) { Text("अगला पज़ल") }
@@ -346,15 +355,17 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                                         showingPattern && isTarget -> BTBlue
                                         else -> Color.White
                                     }
-                                    Box(Modifier.weight(1f).aspectRatio(1f).background(color, RoundedCornerShape(9.dp)).border(1.dp, BTLine, RoundedCornerShape(9.dp)).clickable(enabled = !showingPattern && targets.isNotEmpty() && !timerDone) {
+                                    Box(Modifier.weight(1f).aspectRatio(1f).background(color, RoundedCornerShape(9.dp)).border(1.dp, BTLine, RoundedCornerShape(9.dp)).clickable(enabled = !showingPattern && !memoryLocked && targets.isNotEmpty() && !timerDone) {
                                         if (idx in picks) return@clickable
                                         picks = picks + idx
                                         if (idx !in targets) {
                                             memoryLevel = (memoryLevel - 1).coerceAtLeast(4)
                                             memoryMessage = "एक बॉक्स गलत हुआ। फिर कोशिश करें।"
+                                            memoryLocked = true
                                             showingPattern = false
                                         } else if (picks.size == targets.size) {
                                             memoryMessage = "शानदार! पूरा पैटर्न सही याद रखा।"
+                                            memoryLocked = true
                                             memoryLevel = (memoryLevel + 1).coerceAtMost(10)
                                             showingPattern = false
                                             markDailyGoal(context); streak = prefs.getInt("streak", 0)
@@ -381,6 +392,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                             rememberQuestion(context, "memory", key)
                             targets = next
                             picks = emptySet()
+                            memoryLocked = false
                             showingPattern = true
                             memoryMessage = "पैटर्न ध्यान से देखें…"
                         }
