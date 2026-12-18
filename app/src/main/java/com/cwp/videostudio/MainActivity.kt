@@ -1,6 +1,7 @@
 package com.cwp.videostudio
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -18,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun InfiniteMatrixApp() {
+    val context = LocalContext.current
     var activeMode by rememberSaveable { mutableStateOf<GameMode?>(null) }
     var timed by rememberSaveable { mutableStateOf(false) }
     var puzzle by remember { mutableStateOf<Puzzle?>(null) }
@@ -110,7 +113,7 @@ private fun InfiniteMatrixApp() {
     }
 
     if (activeMode == null) {
-        HomeScreen(bestScore = bestScore, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start)
+        HomeScreen(bestScore = bestScore, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start, onBrainTraining = { context.startActivity(Intent(context, BrainTrainingActivity::class.java)) })
     } else {
         GameScreen(
             mode = activeMode!!,
@@ -133,7 +136,7 @@ private fun InfiniteMatrixApp() {
 }
 
 @Composable
-private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit) {
+private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit, onBrainTraining: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).background(Blue, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -166,6 +169,19 @@ private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange
                     }
                     Switch(checked = timed, onCheckedChange = onTimedChange, colors = SwitchDefaults.colors(checkedThumbColor = Blue, checkedTrackColor = Color.White, uncheckedThumbColor = Color.White, uncheckedTrackColor = BlueDark))
                 }
+            }
+        }
+        Card(onClick = onBrainTraining, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(46.dp).background(BlueSoft, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                    Text("BT", color = Blue, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Brain Training", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("Math • Coding Logic • Memory Grid • Focus Timer", color = Muted, fontSize = 10.sp)
+                }
+                Text("›", color = Blue, fontSize = 27.sp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
