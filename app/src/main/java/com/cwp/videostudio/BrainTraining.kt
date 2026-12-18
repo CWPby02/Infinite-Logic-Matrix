@@ -124,8 +124,8 @@ private object BrainQuestionEngine {
                     TrainingQuestion("type:$value", "JavaScript में इस expression का output क्या होगा?\n\nconsole.log(typeof ($value));", "number", "यह numeric literal है, इसलिए typeof का परिणाम number होगा।")
                 }
                 "Operators" -> {
-                    val x = random.nextInt(20, 1_000_000)
-                    val y = random.nextInt(2, 100_000)
+                    val x = random.nextInt(20, 100_000)
+                    val y = random.nextInt(2, 10_000)
                     val op = listOf("+", "-", "*", "%").random()
                     val ans = when (op) { "+" -> x + y; "-" -> x - y; "*" -> x * y; else -> x % y }
                     TrainingQuestion("op:$x:$y:$op", "JavaScript output बताओ:\n\nconsole.log($x $op $y);", ans.toString(), "$x $op $y का परिणाम $ans है।")
