@@ -315,7 +315,7 @@ fun BrainTrainingScreen(onBack: () -> Unit) {
                                 feedback = "सही जवाब!"
                                 if (mathScore >= 5) { markDailyGoal(context); streak = prefs.getInt("streak", 0) }
                             }
-                            else feedback = "सही उत्तर: ${q.answer}"
+                            else feedback = "आपने ${answer.trim()} लिखा, लेकिन सही उत्तर ${q.answer} है। नीचे कारण और नियम देखें।"
                         }, modifier = Modifier.weight(1f), enabled = feedback == null) { Text("जाँचें") }
                         OutlinedButton(onClick = { loadMath() }, modifier = Modifier.weight(1f)) { Text("अगला सवाल") }
                     }
