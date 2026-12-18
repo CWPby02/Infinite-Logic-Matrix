@@ -73,7 +73,7 @@ private object BrainQuestionEngine {
                 2 -> {
                     val start = random.nextInt(2, 500)
                     val step = random.nextInt(2, 40)
-                    val answer = start + step * 10
+                    val answer = start + step * 4
                     val shown = (0..3).joinToString(", ") { (start + step * it).toString() }
                     TrainingQuestion("series:$start:$step", "अगली संख्या खोजें:\n$shown, ?", answer.toString(), "हर बार $step जुड़ रहा है। अगली संख्या $answer है।")
                 }
@@ -100,7 +100,7 @@ private object BrainQuestionEngine {
 
     fun coding(topic: String, used: Set<String>): TrainingQuestion {
         repeat(3000) {
-            val n = random.nextInt(2, 500)
+            val n = random.nextInt(2, 1_000_000_000)
             val a = random.nextInt(2, 40)
             val b = random.nextInt(2, 25)
             val q = when (topic) {
@@ -109,36 +109,36 @@ private object BrainQuestionEngine {
                     TrainingQuestion("html:$n", "इस HTML का दिखाई देने वाला टेक्स्ट क्या होगा?\n\n<p id=\"item-$n\">$text</p>", text, "ब्राउज़र paragraph के अंदर का टेक्स्ट दिखाएगा: $text।")
                 }
                 "CSS" -> {
-                    val width = random.nextInt(40, 301)
-                    val pad = random.nextInt(2, 31)
+                    val width = random.nextInt(40, 1_000_000)
+                    val pad = random.nextInt(2, 10_000)
                     val total = width + pad * 2
                     TrainingQuestion("css:$width:$pad", "इस CSS में कुल rendered width कितनी होगी?\n\n.box {\n  width: ${width}px;\n  padding: 0 ${pad}px;\n  box-sizing: content-box;\n}", "$total", "content-box में कुल चौड़ाई = width + दोनों तरफ की padding = $width + $pad + $pad = $total px।")
                 }
                 "JavaScript", "Variables" -> {
-                    val x = random.nextInt(1, 100)
-                    val y = random.nextInt(1, 100)
+                    val x = random.nextInt(1, 1_000_000)
+                    val y = random.nextInt(1, 1_000_000)
                     TrainingQuestion("var:$x:$y", "इस JavaScript का output क्या होगा?\n\nlet score = $x;\nscore += $y;\nconsole.log(score);", (x + y).toString(), "score में $y जोड़ने के बाद मान ${x + y} होगा।")
                 }
                 "Data Types" -> {
-                    val value = random.nextInt(10, 999)
+                    val value = random.nextInt(10, 1_000_000_000)
                     TrainingQuestion("type:$value", "JavaScript में इस expression का output क्या होगा?\n\nconsole.log(typeof ($value));", "number", "यह numeric literal है, इसलिए typeof का परिणाम number होगा।")
                 }
                 "Operators" -> {
-                    val x = random.nextInt(20, 500)
-                    val y = random.nextInt(2, 30)
+                    val x = random.nextInt(20, 1_000_000)
+                    val y = random.nextInt(2, 100_000)
                     val op = listOf("+", "-", "*", "%").random()
                     val ans = when (op) { "+" -> x + y; "-" -> x - y; "*" -> x * y; else -> x % y }
                     TrainingQuestion("op:$x:$y:$op", "JavaScript output बताओ:\n\nconsole.log($x $op $y);", ans.toString(), "$x $op $y का परिणाम $ans है।")
                 }
                 "If-Else" -> {
-                    val threshold = random.nextInt(10, 80)
-                    val value = random.nextInt(1, 100)
+                    val threshold = random.nextInt(10, 1_000_000)
+                    val value = random.nextInt(1, 1_000_000)
                     val answer = if (value >= threshold) "PASS" else "TRY AGAIN"
                     TrainingQuestion("if:$threshold:$value", "इस कोड का output क्या होगा?\n\nlet marks = $value;\nif (marks >= $threshold) {\n  console.log('PASS');\n} else {\n  console.log('TRY AGAIN');\n}", answer, "क्योंकि $value ${if (value >= threshold) ">=" else "<"} $threshold, इसलिए output $answer होगा।")
                 }
                 "Loops" -> {
-                    val start = random.nextInt(1, 12)
-                    val end = start + random.nextInt(3, 12)
+                    val start = random.nextInt(1, 1_000_000)
+                    val end = start + random.nextInt(3, 1000)
                     val sum = (start..end).sum()
                     TrainingQuestion("loop:$start:$end", "Loop पूरा होने पर sum क्या होगा?\n\nlet sum = 0;\nfor (let i = $start; i <= $end; i++) {\n  sum += i;\n}\nconsole.log(sum);", sum.toString(), "$start से $end तक सभी पूर्णांक जोड़ने पर $sum मिलता है।")
                 }
@@ -154,7 +154,7 @@ private object BrainQuestionEngine {
                     TrainingQuestion("fn:$x:$y", "इस function का output क्या होगा?\n\nfunction calculate(a, b) {\n  return a * 2 + b;\n}\nconsole.log(calculate($x, $y));", (x * 2 + y).toString(), "Function $x × 2 + $y लौटाता है, यानी ${x * 2 + y}।")
                 }
                 else -> {
-                    val value = random.nextInt(10, 999)
+                    val value = random.nextInt(10, 1_000_000_000)
                     TrainingQuestion("dom:$value", "इस DOM code में textContent क्या सेट होगा?\n\nconst title = document.querySelector('h1');\ntitle.textContent = 'Level-$value';", "Level-$value", "textContent को 'Level-$value' दिया गया है।")
                 }
             }
