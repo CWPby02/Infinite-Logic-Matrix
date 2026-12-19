@@ -131,6 +131,28 @@
       height: 34px; background: var(--bg-header); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; padding: 0 6px; gap: 4px; flex-shrink: 0; overflow-x: auto;
     }
+    /* Keep the preview controls and editor tabs reachable on narrow Android screens. */
+    @media (max-width: 600px) {
+      .browser-bar {
+        height: auto; min-height: 68px; max-height: 72px; padding: 4px 6px;
+        flex-wrap: wrap; align-content: center; overflow: hidden;
+        touch-action: pan-x; -webkit-overflow-scrolling: touch;
+      }
+      .browser-bar .address-bar { display: none; }
+      .browser-bar .device-select { flex: 1 1 112px; min-width: 104px; max-width: none; }
+      .browser-bar .zoom-group { margin-left: auto; }
+      .browser-bar .bar-btn { min-height: 30px; padding: 5px 8px; touch-action: manipulation; }
+      .browser-bar > button, .browser-bar > select { position: relative; z-index: 2; }
+      .tab-bar { overflow: hidden; }
+      #tabsContainer { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+      .menu-btn { width: 38px; min-width: 38px; padding: 0; position: relative; z-index: 3; }
+      .file-tab { padding-left: 8px; padding-right: 8px; }
+      .editor-zoom { margin-left: 0; padding-left: 4px; padding-right: 4px; }
+      .editor-zoom .bar-btn { min-width: 34px; min-height: 30px; touch-action: manipulation; }
+    }
+    button, select { -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+
     .dots { display: flex; gap: 4px; flex-shrink: 0; margin-right: 2px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; }
     .dot.r { background: #ff5f56; }
@@ -1237,6 +1259,17 @@ if (btn) {
 
       document.getElementById("saveFolderBtn").addEventListener("click", async () => {
         const proj = curProject();
+        const payload = JSON.stringify({
+          name: state.activeProject || "project",
+          files: proj.files
+        });
+
+        // Android WebView uses the native Storage Access Framework folder picker.
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveProjectToFolder === "function") {
+          window.AndroidBridge.saveProjectToFolder(payload);
+          return;
+        }
+
         if ("showDirectoryPicker" in window) {
           try {
             const rootHandle = await window.showDirectoryPicker({ mode: "readwrite" });
@@ -1247,8 +1280,12 @@ if (btn) {
               const w = await fh.createWritable(); await w.write(content); await w.close();
             }
             alert("Saved all files to selected folder!");
-          } catch (err) { if (err && err.name !== "AbortError") document.getElementById("downloadZipBtn").click(); }
-        } else { document.getElementById("downloadZipBtn").click(); }
+          } catch (err) {
+            if (err && err.name !== "AbortError") document.getElementById("downloadZipBtn").click();
+          }
+        } else {
+          document.getElementById("downloadZipBtn").click();
+        }
       });
 
       document.getElementById("downloadZipBtn").addEventListener("click", () => {
