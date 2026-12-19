@@ -1,7 +1,6 @@
 package com.cwp.videostudio
 
 import android.content.Intent
-import android.database.Cursor
 import android.provider.DocumentsContract
 import android.net.Uri
 import android.os.Bundle
@@ -140,6 +139,7 @@ class CodeEditorActivity : ComponentActivity() {
                 }
             }
         }
+    }
 
     private fun saveProjectToTree(treeUri: Uri, payload: String) {
         val data = JSONObject(payload)
@@ -231,6 +231,5 @@ class CodeEditorActivity : ComponentActivity() {
             name
         ) ?: throw IllegalStateException("Could not create folder $name")
         return DocumentsContract.getDocumentId(directoryUri)
-    }
     }
 }
