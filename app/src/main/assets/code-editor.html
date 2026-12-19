@@ -1,46 +1,1358 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
-:root{--bg:#101318;--p:#191e26;--p2:#232b36;--line:#303947;--fg:#e6eaf0;--muted:#8c97a8;--gold:#facc15}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px Arial;height:100dvh;overflow:hidden}button{background:var(--p2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit}.app{height:100dvh;display:flex;flex-direction:column}.top,.tools,.tabs,.head,.foot{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--p);border-bottom:1px solid var(--line);flex-shrink:0}.top{height:45px}.brand{font-weight:800}.brand b{color:var(--gold)}.grow{flex:1}.gold{background:var(--gold);color:#171717;font-weight:700}.tools{overflow:auto;white-space:nowrap}.tools button{font-size:11px}.work{display:flex;flex:1;min-height:0}.side{width:135px;flex-shrink:0;background:#15191f;border-right:1px solid var(--line)}.side h4{font-size:10px;color:var(--muted);padding:10px;margin:0}.proj{padding:8px;border-bottom:1px solid var(--line);font-weight:bold;font-size:11px}.file{padding:9px 8px 9px 13px;color:#aab4c2;font-size:12px}.file.active{background:#27303c;border-left:2px solid var(--gold);color:white}.main{flex:1;min-width:0;display:flex;flex-direction:column}.tabs{overflow:auto;min-height:35px;padding:0}.tab{padding:10px;border-right:1px solid var(--line);font-size:11px;white-space:nowrap;color:var(--muted)}.tab.active{border-top:2px solid var(--gold);background:#252d38;color:white}.head{font:10px monospace;color:var(--muted);height:30px}.edit{display:flex;flex:1;min-height:0;background:#11151b}.nums{width:32px;text-align:right;white-space:pre;overflow:hidden;color:#586273;padding:9px 6px;font:12px/1.55 monospace}.code{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e7ebf1;padding:9px;font:12px/1.55 monospace;tab-size:2;white-space:pre;caret-color:var(--gold)}.keys{display:flex;gap:5px;overflow:auto;padding:6px;background:#171b22}.keys button{font:11px monospace;padding:6px 9px}.foot{height:30px;border-top:1px solid var(--line);border-bottom:0;font-size:10px;color:var(--muted)}.preview{display:none;flex:1;min-width:0;background:white;flex-direction:column}.preview.show{display:flex}.pbar{display:flex;align-items:center;gap:5px;background:#252d38;color:white;padding:5px}.pbar button{font-size:10px;padding:5px}.preview iframe{border:0;flex:1;width:100%;background:white}.console{height:110px;background:#10151b;border-top:1px solid var(--line);display:flex;flex-direction:column}.chead{padding:6px 9px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--line)}.logs{flex:1;overflow:auto;padding:5px 9px;font:11px/1.5 monospace}.logerr{color:#ff8989}.logwarn{color:#f4ca69}.cinput{display:flex;gap:5px;padding:5px}.cinput input{flex:1;min-width:0;background:#222a35;color:white;border:1px solid var(--line);border-radius:5px;padding:6px}.panel{display:none;position:absolute;inset:0;background:#101318f5;padding:14px;z-index:5;overflow:auto}.panel.open{display:block}.panel input{display:block;width:100%;background:#202630;color:white;border:1px solid var(--line);border-radius:6px;padding:9px;margin:5px 0 12px}.info{font:11px monospace;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);padding:9px;border-radius:8px}.suggest{display:none;position:absolute;z-index:4;left:35px;right:8px;top:5px;background:#252d38;border:1px solid #596579;border-radius:7px;max-height:160px;overflow:auto}.suggest div{padding:8px;font:12px monospace}.suggest div:active{background:#435064}.hide{display:none!important}
-@media(min-width:720px){.side{width:185px}.work.previewing .preview{display:flex}.work.previewing .main{flex:1}.console{height:130px}.code{font-size:13px}}
-</style></head><body><div class="app">
-<div class="top"><button id="back">‹</button><span class="brand">CWP <b>CODE EDITOR</b></span><span class="grow"></span><button id="run" class="gold">▶ Run</button><button id="more">⋯</button></div>
-<div class="tools"><button id="nf">＋ File</button><button id="nd">＋ Folder</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="pv">▣ Preview</button><button id="con">⌘ Console</button><button id="ins">⌖ Inspect</button><button id="export">⇩ Export ZIP</button></div>
-<div class="work" id="work"><aside class="side"><h4>EXPLORER <button id="np">＋</button></h4><div class="proj" id="pn">▾ my-project</div><div id="files"></div></aside>
-<section class="main"><div class="tabs" id="tabs"></div><div class="head"><span id="path">index.html</span><span class="grow"></span><span id="lang">HTML</span><button id="fd">A−</button><button id="fu">A＋</button></div><div class="edit"><div class="nums" id="nums">1</div><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="suggest" id="suggest"></div></div><div class="keys" id="keys"><button>{ }</button><button>( )</button><button>[ ]</button><button>&lt; &gt;</button><button>;</button><button>:</button><button>=</button><button>"</button><button>'</button><button>/</button><button>#</button><button>.</button></div></section>
-<section class="preview" id="preview"><div class="pbar"><b>LIVE PREVIEW</b><span class="grow"></span><button data-device="mobile">Mobile</button><button data-device="tablet">Tablet</button><button data-device="desktop">Desktop</button><button id="rot">↻</button><button id="zm">−</button><span id="zml">100%</span><button id="zp">＋</button></div><iframe id="frame" sandbox="allow-scripts allow-forms"></iframe></section></div>
-<div class="console" id="console"><div class="chead">CONSOLE <button id="clear">Clear</button><button id="hc">×</button></div><div class="logs" id="logs">Ready. Run project to see output.</div><div class="cinput"><input id="eval" placeholder="JavaScript console input"><button id="evrun">Run</button></div></div>
-<div class="foot"><span id="status">Ready</span><span class="grow"></span><span id="cursor">Ln 1, Col 1</span><span>UTF-8</span></div>
-<div class="panel" id="ip"><h3>Element Inspector <button id="xic">Close</button></h3><p>Pick an element in the live preview, then edit its styles.</p><button id="pick" class="gold">Pick element in preview</button><div class="info" id="info">No element selected</div><label>Text color</label><input id="icolor" value="#222222"><label>Background</label><input id="ibg" value="#ffffff"><label>Font size</label><input id="isize" value="16px"><label>Padding</label><input id="ipad" value="8px"><button id="apply" class="gold">Apply styles</button></div>
-<div class="panel" id="mp"><h3>Project settings <button id="xmp">Close</button></h3><button id="rename">Rename project</button><button id="reset">Reset starter project</button><p>Files are saved locally on this device. Export creates a ZIP of your project.</p></div>
-</div><script>
-const $=id=>document.getElementById(id);
-const starter={"index.html":"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>My Project</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<main class=\"card\"><h1>Hello, Developer!</h1><p>Your live preview is ready.</p><button id=\"action\">Click me</button></main>\n<script src=\"script.js\"><\\/script>\n</body></html>","style.css":"*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef2f7;font-family:Arial}.card{padding:28px;border-radius:18px;background:white;text-align:center;box-shadow:0 12px 35px #18243a18}h1{color:#1e293b}p{color:#64748b}button{border:0;border-radius:9px;padding:11px 18px;background:#facc15;font-weight:bold}","script.js":"document.querySelector('#action')?.addEventListener('click',()=>{console.log('Button clicked!');document.querySelector('h1').textContent='It works!';});"};
-let project=localStorage.getItem("cwp-project-name")||"my-project",files=JSON.parse(localStorage.getItem("cwp-editor-files")||"null")||Object.assign({},starter),active="index.html",loaded=false,undoStack=[],redoStack=[],font=12,zoom=100,chosen=null;
-function save(){if(!loaded)return;files[active]=$("code").value;localStorage.setItem("cwp-editor-files",JSON.stringify(files));localStorage.setItem("cwp-project-name",project);$("status").textContent="Saved locally"}
-function render(){ $("pn").textContent="▾ "+project;$("files").innerHTML="";$("tabs").innerHTML="";Object.keys(files).forEach(p=>{let f=document.createElement("div");f.className="file"+(p===active?" active":"");f.textContent=(p.endsWith(".html")?"◇ ":p.endsWith(".css")?"▤ ":"JS ")+p.split("/").pop();f.onclick=()=>open(p);$("files").appendChild(f);let t=document.createElement("div");t.className="tab"+(p===active?" active":"");t.textContent=p.split("/").pop();t.onclick=()=>open(p);$("tabs").appendChild(t)})}
-function open(p){save();active=p;loaded=true;$("code").value=files[p]||"";$("path").textContent=p;$("lang").textContent=p.endsWith(".css")?"CSS":p.endsWith(".js")?"JS":"HTML";undoStack=[];redoStack=[];lines();render()}
-function lines(){let n=$("code").value.split("\n").length;$("nums").textContent=Array.from({length:n},(_,i)=>i+1).join("\n");$("nums").scrollTop=$("code").scrollTop;cursor()}
-function cursor(){let t=$("code").value.slice(0,$("code").selectionStart),ln=t.split("\n").length,col=t.length-t.lastIndexOf("\n");$("cursor").textContent="Ln "+ln+", Col "+col}
-function snap(){undoStack.push($("code").value);if(undoStack.length>100)undoStack.shift();redoStack=[]}
-function insert(s){let e=$("code"),a=e.selectionStart,b=e.selectionEnd;snap();e.setRangeText(s,a,b,"end");e.dispatchEvent(new Event("input"))}
-$("code").addEventListener("beforeinput",()=>{undoStack.push($("code").value);if(undoStack.length>100)undoStack.shift();redoStack=[]});$("code").addEventListener("input",()=>{files[active]=$("code").value;lines();save();autocomplete()});$("code").addEventListener("scroll",()=>{$("nums").scrollTop=$("code").scrollTop});$("code").addEventListener("click",cursor);$("code").addEventListener("keyup",cursor);
-$("code").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();insert("  ")}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("undo").click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();$("redo").click()}});
-$("keys").onclick=e=>{if(e.target.tagName==="BUTTON"){let t=e.target.textContent;insert(({"{ }":"{}","( )":"()","[ ]":"[]","< >":"<>"}[t])||t)}};
-$("undo").onclick=()=>{if(!undoStack.length)return;redoStack.push($("code").value);$("code").value=undoStack.pop();save();lines()};$("redo").onclick=()=>{if(!redoStack.length)return;undoStack.push($("code").value);$("code").value=redoStack.pop();save();lines()};
-const words={html:["div","span","main","section","header","footer","nav","button","input","form","h1","h2","p","a","img","ul","li","article","script","style","class","id"],css:["display","flex","grid","position","relative","absolute","background","color","margin","padding","width","height","border","border-radius","box-shadow","font-size","align-items","justify-content","transition","transform"],js:["const","let","function","return","if","else","for","while","addEventListener","querySelector","textContent","classList","console.log","map","filter","async","await","true","false"]};
-function autocomplete(){let v=$("code").value.slice(0,$("code").selectionStart),m=v.match(/[A-Za-z_][\w-]*$/);if(!m){$("suggest").style.display="none";return}let type=active.endsWith(".css")?"css":active.endsWith(".js")?"js":"html",list=words[type].filter(w=>w.toLowerCase().startsWith(m[0].toLowerCase())&&w!==m[0]).slice(0,6);if(!list.length){$("suggest").style.display="none";return}$("suggest").innerHTML=list.map(w=>"<div>"+w+"</div>").join("");$("suggest").style.display="block";$("suggest").querySelectorAll("div").forEach(d=>d.onclick=()=>{let pos=$("code").selectionStart;$("code").setRangeText(d.textContent,pos-m[0].length,pos,"end");$("suggest").style.display="none";$("code").dispatchEvent(new Event("input"))})}
-function log(t,k){let d=document.createElement("div");d.className=k==="error"?"logerr":k==="warn"?"logwarn":"";d.textContent=t;$("logs").appendChild(d);$("logs").scrollTop=$("logs").scrollHeight}
-function run(){save();let h=files["index.html"]||"";let q='["'+String.fromCharCode(39)+']';Object.keys(files).forEach(p=>{let n=p.split("/").pop(),escaped=n.replace(".","\\.");if(p.endsWith(".css")){let re=new RegExp("<link[^>]*href="+q+"(?:./)?"+escaped+q+"[^>]*>","gi");h=h.replace(re,"<style>"+files[p]+"</style>")}if(p.endsWith(".js")){let re=new RegExp("<script[^>]*src="+q+"(?:./)?"+escaped+q+"[^>]*><"+"/script>","gi");h=h.replace(re,"<script>"+files[p]+"<"+"/script>")}});let bridge='<script>(function(){function send(k,d){parent.postMessage({cwp:true,type:k,data:d},"*")}["log","warn","error","info"].forEach(k=>{let old=console[k];console[k]=(...a)=>{send("log",{kind:k,text:a.map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")});old.apply(console,a)}});addEventListener("error",e=>send("log",{kind:"error",text:e.message}));let picking=false;addEventListener("message",e=>{if(e.data==="CWP_PICK")picking=true;if(e.data&&e.data.cwp==="style"&&window.picked)Object.assign(window.picked.style,e.data.style);if(e.data&&e.data.cwp==="eval"){try{send("log",{text:String((0,eval)(e.data.code))})}catch(x){send("log",{kind:"error",text:x.message})}}});document.addEventListener("click",e=>{if(!picking)return;e.preventDefault();e.stopPropagation();picking=false;window.picked=e.target;let s=getComputedStyle(e.target);send("picked",{tag:e.target.tagName,id:e.target.id,cls:e.target.className,html:e.target.outerHTML.slice(0,900),color:s.color,bg:s.backgroundColor,size:s.fontSize,padding:s.padding})},true)})();<'+'/script>';h=h.replace(/<head([^>]*)>/i,"<head$1>"+bridge);$("frame").srcdoc=h;log("Preview updated")}
-window.addEventListener("message",e=>{if(e.source!==$("frame").contentWindow||!e.data?.cwp)return;if(e.data.type==="log")log(e.data.data.text,e.data.data.kind);if(e.data.type==="picked"){chosen=e.data.data;$("info").textContent="<"+chosen.tag.toLowerCase()+"> id="+chosen.id+" class="+chosen.cls+"\n"+chosen.html;$("icolor").value=chosen.color;$("ibg").value=chosen.bg;$("isize").value=chosen.size;$("ipad").value=chosen.padding}});
-$("run").onclick=run;$("pv").onclick=()=>{$("preview").classList.toggle("show");$("work").classList.toggle("previewing");if($("preview").classList.contains("show"))run()};
-$("nf").onclick=()=>{let n=prompt("File name","new-file.html");if(n&&!files[n]){files[n]="";open(n)}};$("nd").onclick=()=>{let n=prompt("Folder name","components");if(n){files[n+"/index.html"]="";open(n+"/index.html")}};
-$("np").onclick=()=>{let n=prompt("New project name","my-project");if(n){project=n;files=Object.assign({},starter);loaded=false;active="";open("index.html")}};$("rename").onclick=()=>{let n=prompt("Project name",project);if(n){project=n;save();render()}};$("reset").onclick=()=>{if(confirm("Reset project?")){files=Object.assign({},starter);loaded=false;active="";open("index.html")}};
-$("more").onclick=()=>$("mp").classList.add("open");$("xmp").onclick=()=>$("mp").classList.remove("open");$("ins").onclick=()=>$("ip").classList.add("open");$("xic").onclick=()=>$("ip").classList.remove("open");
-$("pick").onclick=()=>{if(!$("preview").classList.contains("show"))$("pv").click();run();setTimeout(()=>$("frame").contentWindow.postMessage("CWP_PICK","*"),300)};
-$("apply").onclick=()=>{if(!chosen)return alert("Pick an element first");$("frame").contentWindow.postMessage({cwp:"style",style:{color:$("icolor").value,background:$("ibg").value,fontSize:$("isize").value,padding:$("ipad").value}},"*");log("Inspector style applied to preview")};
-$("export").onclick=()=>{save();let data=JSON.stringify({name:project,files:files});if(window.AndroidBridge)AndroidBridge.exportProject(data);else{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=project+".json";a.click()}};
-$("back").onclick=()=>{if(window.AndroidBridge)AndroidBridge.goBack()};$("con").onclick=()=>$("console").classList.toggle("hide");$("hc").onclick=()=>$("console").classList.add("hide");$("clear").onclick=()=>$("logs").innerHTML="";
-$("evrun").onclick=()=>{$("frame").contentWindow.postMessage({cwp:"eval",code:$("eval").value},"*");$("eval").value=""};$("eval").onkeydown=e=>{if(e.key==="Enter")$("evrun").click()};
-$("fu").onclick=()=>{font=Math.min(22,font+1);$("code").style.fontSize=font+"px"};$("fd").onclick=()=>{font=Math.max(9,font-1);$("code").style.fontSize=font+"px"};
-let dev="mobile",rot=false;document.querySelectorAll("[data-device]").forEach(b=>b.onclick=()=>{dev=b.dataset.device;$("frame").style.width=({mobile:"100%",tablet:"768px",desktop:"1100px"})[dev];$("frame").style.maxWidth="100%";$("frame").style.margin="auto"});$("rot").onclick=()=>{rot=!rot;$("frame").style.transform=rot?"rotate(90deg)":"none"};function setZoom(v){zoom=Math.max(50,Math.min(150,v));$("zml").textContent=zoom+"%";$("frame").style.zoom=zoom/100} $("zp").onclick=()=>setZoom(zoom+10);$("zm").onclick=()=>setZoom(zoom-10);
-render();open("index.html");$("console").classList.add("hide");run();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VS Code Mobile Studio — Complete Edition</title>
+  <style>
+    :root {
+      --bg-editor: #1e1e1e;
+      --bg-panel: #252526;
+      --bg-header: #181818;
+      --border: #333333;
+      --text: #d4d4d4;
+      --muted: #858585;
+      --accent: #facc15;
+      --split: 50%;
+      --editor-font: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0d0d;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .workspace {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      gap: 0;
+    }
+
+    /* ZERO-GAP Portrait: Preview Top, Editor Bottom */
+    .workspace.portrait { flex-direction: column; }
+    .workspace.portrait .preview-pane { order: 1; height: var(--split); width: 100%; }
+    .workspace.portrait .resizer {
+      order: 2; height: 4px; width: 100%; cursor: row-resize;
+      background: #2b2b2b; z-index: 20; position: relative;
+    }
+    .workspace.portrait .resizer::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px;
+    }
+    .workspace.portrait .editor-pane {
+      order: 3; height: calc(100% - var(--split) - 4px); width: 100%;
+    }
+
+    /* ZERO-GAP Landscape: Editor Left, Preview Right */
+    .workspace.landscape { flex-direction: row; }
+    .workspace.landscape .editor-pane { order: 1; width: var(--split); height: 100%; }
+    .workspace.landscape .resizer {
+      order: 2; width: 4px; height: 100%; cursor: col-resize;
+      background: #2b2b2b; z-index: 20; position: relative;
+    }
+    .workspace.landscape .resizer::after {
+      content: ""; top: 0; bottom: 0; left: -6px; right: -6px; position: absolute;
+    }
+    .workspace.landscape .preview-pane {
+      order: 3; width: calc(100% - var(--split) - 4px); height: 100%;
+    }
+
+    .resizer:active, .resizer:hover { background: var(--accent); }
+
+    /* Explorer Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .explorer-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw;
+      background: #1b1b1c; border-right: 1px solid #3c3c3c; z-index: 100;
+      display: flex; flex-direction: column; transform: translateX(-100%); transition: transform 0.2s ease;
+    }
+    .explorer-drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 10px 12px; background: #252526; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700;
+    }
+    .drawer-section { padding: 8px 10px; border-bottom: 1px solid #2b2b2b; }
+    .drawer-label { font-size: 10px; color: #858585; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    .project-row { display: flex; gap: 6px; }
+    .project-select {
+      flex: 1; background: #2b2b2b; color: #fff; border: 1px solid #3c3c3c;
+      border-radius: 4px; padding: 4px 6px; font-size: 11px;
+    }
+    .split-menu-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+    .drawer-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px;
+      border-bottom: 1px solid #2b2b2b;
+    }
+    .drawer-btn {
+      background: #2b2b2b; color: #e5e5e5; border: 1px solid #3c3c3c; border-radius: 4px;
+      padding: 6px 4px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .drawer-btn.accent { background: var(--accent); color: #111; border-color: var(--accent); }
+    .drawer-btn.green { background: #14532d; color: #86efac; border-color: #166534; }
+    .drawer-btn.blue { background: #1e3a8a; color: #bfdbfe; border-color: #1d4ed8; }
+    .drawer-btn.red { background: #7f1d1d; color: #fecaca; border-color: #991b1b; grid-column: span 2; }
+    .drawer-btn.red.recording { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.65; } }
+
+    .file-tree { flex: 1; overflow-y: auto; padding: 6px 0; }
+    .tree-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 12px; font-size: 12px; cursor: pointer; color: #cccccc;
+    }
+    .tree-item:hover { background: #2a2d2e; }
+    .tree-item.active { background: #37373d; color: #fff; border-left: 2px solid var(--accent); }
+    .tree-item-folder {
+      color: #facc15; font-weight: 600; font-size: 11px; padding: 6px 12px 2px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tree-del { background: transparent; border: none; color: #858585; font-size: 13px; cursor: pointer; padding: 0 4px; }
+    .tree-del:hover { color: #f87171; }
+    .drawer-note { padding: 8px 10px; font-size: 10px; color: #858585; border-top: 1px solid #2b2b2b; line-height: 1.4; }
+
+    /* Preview Pane */
+    .preview-pane { display: flex; flex-direction: column; background: #111; position: relative; overflow: hidden; }
+    .browser-bar {
+      height: 34px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 6px; gap: 4px; flex-shrink: 0; overflow-x: auto;
+    }
+    .dots { display: flex; gap: 4px; flex-shrink: 0; margin-right: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .address-bar {
+      flex: 1; min-width: 70px; background: #252526; color: #bdbdbd; font-size: 10px;
+      padding: 3px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; font-family: monospace;
+    }
+    .bar-btn {
+      background: #2b2b2b; color: #e5e5e5; border: 1px solid #3c3c3c; border-radius: 4px;
+      padding: 3px 6px; font-size: 10px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .bar-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .bar-btn.rec.recording { background: #dc2626; color: #fff; border-color: #ef4444; animation: pulse 1s infinite; }
+    .zoom-group { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .device-select {
+      background: #2b2b2b; color: #e5e5e5; border: 1px solid #3c3c3c; border-radius: 4px;
+      padding: 3px 4px; font-size: 10px; max-width: 98px; flex-shrink: 0;
+    }
+    .preview-stage { flex: 1; position: relative; overflow: auto; background: #1a1a1a; display: block; }
+    .preview-scaler {
+      position: absolute; top: 50%; left: 50%; transform-origin: center center;
+      background: #ffffff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); border-radius: 4px; overflow: hidden;
+    }
+    .size-badge {
+      position: absolute; bottom: 6px; right: 8px; background: rgba(0, 0, 0, 0.78);
+      color: var(--accent); font-size: 10px; font-family: monospace; padding: 2px 6px;
+      border-radius: 4px; pointer-events: none; z-index: 5;
+    }
+    #previewFrame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+
+    /* DevTools */
+    .devtools {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: #1e1e1e;
+      border-top: 2px solid var(--accent); display: none; flex-direction: column; z-index: 30;
+    }
+    .devtools.open { display: flex; }
+    .dt-tabs {
+      display: flex; align-items: center; background: #252526; border-bottom: 1px solid var(--border);
+      padding: 0 6px; height: 30px; gap: 6px;
+    }
+    .dt-tab {
+      background: transparent; color: var(--muted); border: none; font-size: 11px;
+      font-weight: 600; padding: 5px 8px; cursor: pointer;
+    }
+    .dt-tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+    .dt-body { flex: 1; overflow: auto; padding: 8px; font-family: monospace; font-size: 11px; }
+    .console-line { padding: 3px 4px; border-bottom: 1px solid #2b2b2b; white-space: pre-wrap; word-break: break-word; }
+    .console-line.error { color: #f87171; }
+    .console-line.warn { color: #facc15; }
+    .console-input-row {
+      display: flex; border-top: 1px solid var(--border); padding: 4px; background: #181818; gap: 4px;
+    }
+    .console-input-row input {
+      flex: 1; background: #252526; color: #fff; border: 1px solid #3c3c3c;
+      border-radius: 4px; padding: 5px 8px; font-family: monospace; font-size: 11px;
+    }
+    .inspect-grid { display: grid; grid-template-columns: 90px 1fr; gap: 6px; margin-top: 8px; align-items: center; }
+    .inspect-grid input {
+      background: #252526; color: #fff; border: 1px solid #3c3c3c;
+      border-radius: 4px; padding: 4px 6px; font-family: monospace; font-size: 11px;
+    }
+
+    /* Editor Pane */
+    .editor-pane { display: flex; flex-direction: column; background: var(--bg-editor); overflow: hidden; position: relative; }
+    .tab-bar {
+      height: 34px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; overflow-x: auto; flex-shrink: 0;
+    }
+    .menu-btn {
+      height: 100%; padding: 0 11px; background: #1e1e1e; color: var(--accent);
+      border: none; border-right: 1px solid #333; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+    .editor-zoom { display: flex; align-items: center; gap: 3px; margin-left: auto; padding: 0 6px; flex-shrink: 0; }
+    .file-tab {
+      display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 12px;
+      background: transparent; color: #9e9e9e; border: none; border-right: 1px solid #1e1e1e;
+      font-size: 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .file-tab.active { background: var(--bg-editor); color: #fff; border-top: 2px solid var(--accent); }
+
+    /* Word-Wrap + Single-Scroller Color Editor */
+    .editor-wrap {
+      flex: 1; display: flex; position: relative; overflow-y: auto; overflow-x: hidden; background: var(--bg-editor);
+    }
+    .line-numbers {
+      width: 34px; padding: 10px 6px 10px 0; text-align: right;
+      background: var(--bg-editor); color: #5c5c5c;
+      font-family: "Consolas", "Courier New", monospace; font-size: var(--editor-font);
+      line-height: 1.5; user-select: none;
+      border-right: 1px solid #2b2b2b; flex-shrink: 0;
+    }
+    .code-layer { position: relative; flex: 1; min-height: 100%; background: var(--bg-editor); }
+    #highlightLayer, #codeInput {
+      position: absolute; top: 0; left: 0; width: 100%; min-height: 100%;
+      margin: 0; padding: 10px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: var(--editor-font); line-height: 1.5; tab-size: 2;
+      white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;
+      overflow: hidden; border: 0; outline: 0;
+    }
+    #highlightLayer { pointer-events: none; color: #d4d4d4; z-index: 1; }
+    #codeInput { background: transparent; color: transparent; caret-color: #facc15; resize: none; z-index: 2; }
+    #codeInput::selection { background: rgba(59, 130, 246, 0.35); color: transparent; }
+
+    /* Hidden Mirror for Caret X/Y Calculation */
+    #caretMirror {
+      position: absolute; visibility: hidden; white-space: pre-wrap; word-wrap: break-word;
+      overflow-wrap: break-word; padding: 10px; top: 0; left: 0;
+      font-family: "Consolas", "Courier New", monospace; font-size: var(--editor-font); line-height: 1.5;
+    }
+
+    /* VS Code Dark+ Colors */
+    .tok-comment { color: #6a9955; font-style: italic; }
+    .tok-tag { color: #569cd6; }
+    .tok-attr { color: #9cdcfe; }
+    .tok-str { color: #ce9178; }
+    .tok-kw { color: #c586c0; }
+    .tok-fn { color: #dcdcaa; }
+    .tok-num { color: #b5cea8; }
+    .tok-sel { color: #d7ba7d; }
+    .tok-prop { color: #9cdcfe; }
+    .tok-punct { color: #808080; }
+
+    /* FLOATING VS CODE POPUP AT CURSOR */
+    .floating-suggest {
+      position: fixed;
+      display: none;
+      flex-direction: column;
+      min-width: 190px;
+      max-width: 260px;
+      max-height: 190px;
+      overflow-y: auto;
+      background: #252526;
+      border: 1px solid #454545;
+      border-top: 2px solid var(--accent);
+      border-radius: 5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      z-index: 200;
+    }
+    .floating-suggest.show { display: flex; }
+    .fs-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 10px; background: transparent; color: #d4d4d4;
+      border: none; border-bottom: 1px solid #2d2d2e; font-family: "Consolas", monospace;
+      font-size: 12px; text-align: left; cursor: pointer;
+    }
+    .fs-item.active, .fs-item:hover { background: #094771; color: #fff; }
+    .fs-kind {
+      font-size: 9px; padding: 1px 4px; border-radius: 3px; background: #333; color: var(--accent); font-weight: 700;
+    }
+
+    /* Compact Symbol Bar */
+    .symbol-bar {
+      height: 34px; background: #181818; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 4px; padding: 0 6px;
+      overflow-x: auto; flex-shrink: 0;
+    }
+    .sym-btn {
+      background: #252526; color: #fff; border: 1px solid #3c3c3c; border-radius: 4px;
+      padding: 4px 9px; font-size: 12px; font-family: monospace; cursor: pointer; flex-shrink: 0;
+    }
+    .sym-btn:active { background: var(--accent); color: #111; }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="explorer-drawer" id="explorerDrawer">
+    <div class="drawer-head">
+      <span>MENU &amp; EXPLORER</span>
+      <button id="closeDrawerBtn" class="bar-btn">&#10005;</button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Panel Layout (No Gap)</span>
+      <div class="split-menu-row">
+        <button class="drawer-btn accent split-btn" data-split="50">50 / 50</button>
+        <button class="drawer-btn split-btn" data-split="72">Preview+</button>
+        <button class="drawer-btn split-btn" data-split="28">Code+</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Project</span>
+      <div class="project-row">
+        <select id="projectSelect" class="project-select"></select>
+        <button id="newProjectBtn" class="bar-btn">+ Proj</button>
+      </div>
+    </div>
+
+    <div class="drawer-actions">
+      <button id="newFileBtn" class="drawer-btn accent">+ File</button>
+      <button id="newFolderBtn" class="drawer-btn">+ Folder</button>
+      <button id="saveFolderBtn" class="drawer-btn green">Save to Folder</button>
+      <button id="downloadZipBtn" class="drawer-btn blue">Download ZIP</button>
+      <button id="menuRecBtn" class="drawer-btn red">&#9679; Start Full HD Recording</button>
+    </div>
+
+    <div class="file-tree" id="fileTree"></div>
+
+    <div class="drawer-note">
+      <strong>HD Recording:</strong> Works on Laptop/PC Chrome &amp; Edge (1080p 30fps .webm). On Android mobile, browsers block web screen capture—use XRecorder or built-in 1080p recorder.
+    </div>
+  </aside>
+
+  <div class="floating-suggest" id="floatingSuggest"></div>
+
+  <div id="workspace" class="workspace portrait">
+    <section class="preview-pane" id="previewPane">
+      <div class="browser-bar">
+        <div class="dots">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+        </div>
+        <div class="address-bar" id="addressBar">127.0.0.1:5500/index.html</div>
+        <select id="deviceSelect" class="device-select">
+          <option value="fit">Fit (Auto)</option>
+          <optgroup label="Phones">
+            <option value="375x667">iPhone SE (375)</option>
+            <option value="390x844">iPhone 14/15/16 (390)</option>
+            <option value="430x932">iPhone Pro Max (430)</option>
+            <option value="393x873">Redmi 12 5G (393)</option>
+            <option value="412x915">OnePlus (412)</option>
+            <option value="360x800">Android Small (360)</option>
+          </optgroup>
+          <optgroup label="Tablets">
+            <option value="768x1024">iPad Mini (768)</option>
+            <option value="820x1180">iPad Air/Pro (820)</option>
+            <option value="1024x768">Tab Landscape (1024)</option>
+          </optgroup>
+          <optgroup label="Laptop / PC">
+            <option value="1280x720">Laptop 13" (1280)</option>
+            <option value="1366x768">Laptop 15" (1366)</option>
+            <option value="1920x1080">Full HD PC (1920)</option>
+          </optgroup>
+        </select>
+        <div class="zoom-group">
+          <button id="zoomOutBtn" class="bar-btn">-</button>
+          <button id="zoomResetBtn" class="bar-btn active">Auto</button>
+          <button id="zoomInBtn" class="bar-btn">+</button>
+        </div>
+        <button id="recBtn" class="bar-btn rec" title="Full HD Screen Record">&#9679; REC</button>
+        <button id="rotateBtn" class="bar-btn">&#8635;</button>
+        <button id="runBtn" class="bar-btn">&#9654;</button>
+        <button id="inspectBtn" class="bar-btn">DevTools</button>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-scaler" id="previewScaler">
+          <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-modals"></iframe>
+        </div>
+        <div class="size-badge" id="sizeBadge">Auto</div>
+      </div>
+
+      <div class="devtools" id="devtools">
+        <div class="dt-tabs">
+          <button class="dt-tab active" data-dttab="console">Console</button>
+          <button class="dt-tab" data-dttab="inspect">Inspect</button>
+          <button id="pickModeBtn" class="bar-btn" style="margin-left:auto;">Pick Element</button>
+          <button id="closeDtBtn" class="bar-btn">&#10005;</button>
+        </div>
+        <div class="dt-body" id="dtConsoleBody"></div>
+        <div class="console-input-row" id="dtConsoleInputRow">
+          <input id="consoleEvalInput" type="text" placeholder="Run JS... e.g. document.title" />
+          <button id="consoleEvalBtn" class="bar-btn">Run</button>
+        </div>
+        <div class="dt-body" id="dtInspectBody" style="display:none;">
+          <div id="inspectSummary" style="color:#9cdcfe;">Tap "Pick Element" and click anything inside preview.</div>
+          <div class="inspect-grid" id="inspectControls" style="display:none;">
+            <label>color</label><input id="edColor" type="text" placeholder="#ffffff" />
+            <label>background</label><input id="edBg" type="text" placeholder="#111111" />
+            <label>font-size</label><input id="edFont" type="text" placeholder="16px" />
+            <label>padding</label><input id="edPad" type="text" placeholder="12px" />
+          </div>
+          <pre id="inspectHtml" style="margin-top:8px; color:#ce9178; white-space:pre-wrap;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="resizer" id="resizer"></div>
+
+    <section class="editor-pane" id="editorPane">
+      <div class="tab-bar" id="tabBar">
+        <button id="openMenuBtn" class="menu-btn">&#9776;</button>
+        <div id="tabsContainer" style="display:flex; height:100%;"></div>
+        <div class="editor-zoom">
+          <button id="fontMinusBtn" class="bar-btn">A-</button>
+          <button id="fontPlusBtn" class="bar-btn">A+</button>
+        </div>
+      </div>
+
+      <div class="editor-wrap" id="editorWrap">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <div class="code-layer" id="codeLayer">
+          <pre id="highlightLayer" aria-hidden="true"></pre>
+          <textarea id="codeInput" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <div id="caretMirror" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="symbol-bar" id="symbolBar">
+        <button class="sym-btn" data-ins="  ">Tab</button>
+        <button class="sym-btn" data-ins="<">&lt;</button>
+        <button class="sym-btn" data-ins=">">&gt;</button>
+        <button class="sym-btn" data-ins="/">/</button>
+        <button class="sym-btn" data-ins="{">{</button>
+        <button class="sym-btn" data-ins="}">}</button>
+        <button class="sym-btn" data-ins="(">(</button>
+        <button class="sym-btn" data-ins=")">)</button>
+        <button class="sym-btn" data-ins=";">;</button>
+        <button class="sym-btn" data-ins=":">:</button>
+        <button class="sym-btn" data-ins="=">=</button>
+        <button class="sym-btn" data-ins='"'>"</button>
+        <button class="sym-btn" data-action="comment">//</button>
+        <button class="sym-btn" data-action="undo">Undo</button>
+        <button class="sym-btn" data-action="redo">Redo</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cwp_vscode_studio_v11";
+
+      const DEFAULT_STATE = {
+        activeProject: "Glass Card",
+        projects: {
+          "Glass Card": {
+            activeFile: "index.html",
+            folders: [],
+            files: {
+              "index.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code with Piyush</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glass">
+    <div class="avatar">CP</div>
+    <h2>Code with Piyush</h2>
+    <p>Learn Coding in Hindi</p>
+    <div class="tags">
+      <span>HTML</span>
+      <span>CSS</span>
+      <span>JavaScript</span>
+      <span>Python</span>
+    </div>
+    <button id="followBtn">Follow</button>
+  </div>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+              "style.css": `* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top, #0f294a, #061b35 55%, #040a14);
+  color: #ffffff;
+  padding: 20px;
+}
+
+.glass {
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #facc15;
+  color: #0b1220;
+  font-weight: 800;
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+}
+
+h2 { font-size: 22px; margin-bottom: 6px; }
+p { color: #cbd5e1; font-size: 14px; margin-bottom: 18px; }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tags span {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #facc15;
+  color: #0b1220;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}`,
+              "script.js": `const btn = document.getElementById("followBtn");
+if (btn) {
+  btn.addEventListener("click", () => {
+    btn.textContent = btn.textContent === "Follow" ? "Following" : "Follow";
+    console.log("Button clicked:", btn.textContent);
+  });
+}`
+            }
+          }
+        }
+      };
+
+      const BASE_SUGGESTIONS = {
+        html: [
+          { label: "!", kind: "EMT", insert: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Document</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  \n  <script src="script.js"><\/script>\n</body>\n</html>`, cursorOffset: 43 },
+          { label: "html:5", kind: "EMT", insert: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Document</title>\n</head>\n<body>\n  \n</body>\n</html>`, cursorOffset: 16 },
+          { label: "div", kind: "TAG", insert: "<div></div>", cursorOffset: 6 },
+          { label: "div.card", kind: "EMT", insert: `<div class="card">\n  \n</div>`, cursorOffset: 7 },
+          { label: "div.container", kind: "EMT", insert: `<div class="container">\n  \n</div>`, cursorOffset: 7 },
+          { label: "section", kind: "TAG", insert: "<section>\n  \n</section>", cursorOffset: 11 },
+          { label: "header", kind: "TAG", insert: "<header>\n  \n</header>", cursorOffset: 10 },
+          { label: "nav", kind: "TAG", insert: "<nav>\n  \n</nav>", cursorOffset: 7 },
+          { label: "main", kind: "TAG", insert: "<main>\n  \n</main>", cursorOffset: 8 },
+          { label: "footer", kind: "TAG", insert: "<footer>\n  \n</footer>", cursorOffset: 10 },
+          { label: "article", kind: "TAG", insert: "<article>\n  \n</article>", cursorOffset: 11 },
+          { label: "h1", kind: "TAG", insert: "<h1></h1>", cursorOffset: 5 },
+          { label: "h2", kind: "TAG", insert: "<h2></h2>", cursorOffset: 5 },
+          { label: "h3", kind: "TAG", insert: "<h3></h3>", cursorOffset: 5 },
+          { label: "p", kind: "TAG", insert: "<p></p>", cursorOffset: 4 },
+          { label: "span", kind: "TAG", insert: "<span></span>", cursorOffset: 7 },
+          { label: "button", kind: "TAG", insert: `<button type="button"></button>`, cursorOffset: 9 },
+          { label: "a", kind: "TAG", insert: '<a href=""></a>', cursorOffset: 6 },
+          { label: "img", kind: "TAG", insert: '<img src="" alt="">', cursorOffset: 9 },
+          { label: "input", kind: "TAG", insert: '<input type="text" placeholder="">', cursorOffset: 2 },
+          { label: "textarea", kind: "TAG", insert: '<textarea placeholder=""></textarea>', cursorOffset: 13 },
+          { label: "form", kind: "TAG", insert: '<form action="">\n  \n</form>', cursorOffset: 8 },
+          { label: "ul", kind: "TAG", insert: "<ul>\n  <li></li>\n</ul>", cursorOffset: 10 },
+          { label: "li", kind: "TAG", insert: "<li></li>", cursorOffset: 5 },
+          { label: "class", kind: "ATR", insert: 'class=""', cursorOffset: 1 },
+          { label: "id", kind: "ATR", insert: 'id=""', cursorOffset: 1 },
+          { label: "href", kind: "ATR", insert: 'href=""', cursorOffset: 1 },
+          { label: "src", kind: "ATR", insert: 'src=""', cursorOffset: 1 },
+          { label: "link:css", kind: "SNIP", insert: '<link rel="stylesheet" href="style.css">', cursorOffset: 0 },
+          { label: "script:src", kind: "SNIP", insert: '<script src="script.js"><\/script>', cursorOffset: 0 }
+        ],
+        css: [
+          { label: "flex-center", kind: "SNIP", insert: "display: flex;\njustify-content: center;\nalign-items: center;", cursorOffset: 0 },
+          { label: "grid-3", kind: "SNIP", insert: "display: grid;\ngrid-template-columns: repeat(3, 1fr);\ngap: 16px;", cursorOffset: 0 },
+          { label: "display: flex", kind: "CSS", insert: "display: flex;", cursorOffset: 0 },
+          { label: "display: grid", kind: "CSS", insert: "display: grid;", cursorOffset: 0 },
+          { label: "grid-template-columns", kind: "CSS", insert: "grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));", cursorOffset: 1 },
+          { label: "flex-direction", kind: "CSS", insert: "flex-direction: column;", cursorOffset: 1 },
+          { label: "flex-wrap", kind: "CSS", insert: "flex-wrap: wrap;", cursorOffset: 1 },
+          { label: "justify-content", kind: "CSS", insert: "justify-content: space-between;", cursorOffset: 1 },
+          { label: "align-items", kind: "CSS", insert: "align-items: center;", cursorOffset: 1 },
+          { label: "gap", kind: "CSS", insert: "gap: 12px;", cursorOffset: 1 },
+          { label: "background", kind: "CSS", insert: "background: #0b1220;", cursorOffset: 1 },
+          { label: "linear-gradient", kind: "CSS", insert: "background: linear-gradient(135deg, #0b1220, #1d4ed8);", cursorOffset: 1 },
+          { label: "color", kind: "CSS", insert: "color: #ffffff;", cursorOffset: 1 },
+          { label: "width", kind: "CSS", insert: "width: 100%;", cursorOffset: 1 },
+          { label: "height", kind: "CSS", insert: "height: 100%;", cursorOffset: 1 },
+          { label: "min-height", kind: "CSS", insert: "min-height: 100vh;", cursorOffset: 1 },
+          { label: "max-width", kind: "CSS", insert: "max-width: 1200px;", cursorOffset: 1 },
+          { label: "margin", kind: "CSS", insert: "margin: 0 auto;", cursorOffset: 1 },
+          { label: "padding", kind: "CSS", insert: "padding: 16px;", cursorOffset: 1 },
+          { label: "border", kind: "CSS", insert: "border: 1px solid rgba(255,255,255,0.15);", cursorOffset: 1 },
+          { label: "border-radius", kind: "CSS", insert: "border-radius: 12px;", cursorOffset: 1 },
+          { label: "box-shadow", kind: "CSS", insert: "box-shadow: 0 12px 32px rgba(0,0,0,0.35);", cursorOffset: 1 },
+          { label: "backdrop-filter", kind: "CSS", insert: "backdrop-filter: blur(12px);", cursorOffset: 1 },
+          { label: "font-size", kind: "CSS", insert: "font-size: 16px;", cursorOffset: 1 },
+          { label: "font-weight", kind: "CSS", insert: "font-weight: 700;", cursorOffset: 1 },
+          { label: "text-align", kind: "CSS", insert: "text-align: center;", cursorOffset: 1 },
+          { label: "position: relative", kind: "CSS", insert: "position: relative;", cursorOffset: 0 },
+          { label: "position: absolute", kind: "CSS", insert: "position: absolute;", cursorOffset: 0 },
+          { label: "transition", kind: "CSS", insert: "transition: all 0.25s ease;", cursorOffset: 1 },
+          { label: "transform", kind: "CSS", insert: "transform: translateY(-2px);", cursorOffset: 1 },
+          { label: "@media", kind: "SNIP", insert: "@media (max-width: 768px) {\n  \n}", cursorOffset: 2 },
+          { label: "@keyframes", kind: "SNIP", insert: "@keyframes fadeIn {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}", cursorOffset: 0 }
+        ],
+        js: [
+          { label: "console.log", kind: "FN", insert: "console.log();", cursorOffset: 2 },
+          { label: "const", kind: "KW", insert: "const name = ;", cursorOffset: 1 },
+          { label: "let", kind: "KW", insert: "let count = 0;", cursorOffset: 1 },
+          { label: "function", kind: "SNIP", insert: "function myFunc() {\n  \n}", cursorOffset: 2 },
+          { label: "arrow", kind: "SNIP", insert: "const myFunc = () => {\n  \n};", cursorOffset: 3 },
+          { label: "async", kind: "SNIP", insert: "async function fetchData() {\n  \n}", cursorOffset: 2 },
+          { label: "try/catch", kind: "SNIP", insert: "try {\n  \n} catch (err) {\n  console.error(err);\n}", cursorOffset: 38 },
+          { label: "addEventListener", kind: "DOM", insert: 'addEventListener("click", (e) => {\n  \n});', cursorOffset: 3 },
+          { label: "document.getElementById", kind: "DOM", insert: 'document.getElementById("")', cursorOffset: 2 },
+          { label: "document.querySelector", kind: "DOM", insert: 'document.querySelector("")', cursorOffset: 2 },
+          { label: "document.querySelectorAll", kind: "DOM", insert: 'document.querySelectorAll("")', cursorOffset: 2 },
+          { label: "classList.toggle", kind: "DOM", insert: 'classList.toggle("active");', cursorOffset: 2 },
+          { label: "localStorage.setItem", kind: "API", insert: 'localStorage.setItem("key", JSON.stringify(val));', cursorOffset: 2 },
+          { label: "localStorage.getItem", kind: "API", insert: 'JSON.parse(localStorage.getItem("key"));', cursorOffset: 3 },
+          { label: "fetch", kind: "API", insert: 'fetch("url")\n  .then(res => res.json())\n  .then(data => console.log(data));', cursorOffset: 0 },
+          { label: "if", kind: "KW", insert: "if (condition) {\n  \n}", cursorOffset: 2 },
+          { label: "for", kind: "KW", insert: "for (let i = 0; i < arr.length; i++) {\n  \n}", cursorOffset: 2 },
+          { label: "forEach", kind: "FN", insert: "forEach((item, index) => {\n  \n});", cursorOffset: 3 },
+          { label: "setTimeout", kind: "API", insert: "setTimeout(() => {\n  \n}, 1000);", cursorOffset: 9 }
+        ]
+      };
+
+      function loadState() {
+        try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+      let state = loadState();
+      let splitPct = 50;
+      let isRotated = false;
+      let pickMode = false;
+      let runTimer = null;
+      let manualZoom = null;
+      let editorFontSize = 13;
+
+      // Custom Undo/Redo History
+      let undoStack = [];
+      let redoStack = [];
+      let lastSavedVal = "";
+
+      function pushHistory(val) {
+        if (val === lastSavedVal) return;
+        undoStack.push(lastSavedVal);
+        if (undoStack.length > 100) undoStack.shift();
+        redoStack = [];
+        lastSavedVal = val;
+      }
+
+      function doUndo() {
+        if (!undoStack.length) return;
+        redoStack.push(codeInput.value);
+        const prev = undoStack.pop();
+        codeInput.value = prev;
+        lastSavedVal = prev;
+        curProject().files[curProject().activeFile] = prev;
+        saveState(); updateLineNumbers(); renderHighlight(); scheduleRun();
+      }
+
+      function doRedo() {
+        if (!redoStack.length) return;
+        undoStack.push(codeInput.value);
+        const next = redoStack.pop();
+        codeInput.value = next;
+        lastSavedVal = next;
+        curProject().files[curProject().activeFile] = next;
+        saveState(); updateLineNumbers(); renderHighlight(); scheduleRun();
+      }
+
+      function toggleComment() {
+        const val = codeInput.value;
+        const start = codeInput.selectionStart;
+        const end = codeInput.selectionEnd;
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        let lineEnd = val.indexOf("\n", end);
+        if (lineEnd === -1) lineEnd = val.length;
+
+        const selected = val.slice(lineStart, lineEnd);
+        const ext = getExt(curProject().activeFile);
+        let replaced = selected;
+
+        if (ext === "html") {
+          if (selected.trim().startsWith("<!--") && selected.trim().endsWith("-->")) {
+            replaced = selected.replace(/^\s*<!--\s?/, "").replace(/\s?-->\s*$/, "");
+          } else {
+            replaced = "<!-- " + selected + " -->";
+          }
+        } else if (ext === "css") {
+          if (selected.trim().startsWith("/*") && selected.trim().endsWith("*/")) {
+            replaced = selected.replace(/^\s*\/\*\s?/, "").replace(/\s?\*\/\s*$/, "");
+          } else {
+            replaced = "/* " + selected + " */";
+          }
+        } else {
+          const lines = selected.split("\n");
+          const allCommented = lines.every(l => l.trim().startsWith("//") || l.trim() === "");
+          replaced = lines.map(l => (allCommented ? l.replace(/^(\s*)\/\/\s?/, "$1") : "// " + l)).join("\n");
+        }
+
+        pushHistory(val);
+        codeInput.value = val.slice(0, lineStart) + replaced + val.slice(lineEnd);
+        codeInput.selectionStart = lineStart;
+        codeInput.selectionEnd = lineStart + replaced.length;
+        lastSavedVal = codeInput.value;
+        curProject().files[curProject().activeFile] = codeInput.value;
+        saveState(); updateLineNumbers(); renderHighlight(); scheduleRun();
+      }
+
+      function curProject() {
+        if (!state.projects[state.activeProject]) state.activeProject = Object.keys(state.projects)[0];
+        return state.projects[state.activeProject];
+      }
+      function getExt(f) { const p = f.split("."); return p.length > 1 ? p.pop().toLowerCase() : "html"; }
+      function normalizePath(p) { return (p || "").replace(/^\.\//, "").trim(); }
+
+      function escHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function highlightCode(code, ext) {
+        let out = escHtml(code);
+        if (ext === "html") {
+          out = out.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>');
+          out = out.replace(/(&lt;\/?[a-zA-Z0-9\-]+)([\s\S]*?)(\/?&gt;)/g, (m, open, attrs, close) => {
+            const styledAttrs = attrs.replace(/([a-zA-Z\-:]+)(=)(&quot;.*?&quot;|"[^"]*"|'[^']*')/g, '<span class="tok-attr">$1</span><span class="tok-punct">$2</span><span class="tok-str">$3</span>');
+            return '<span class="tok-tag">' + open + '</span>' + styledAttrs + '<span class="tok-tag">' + close + '</span>';
+          });
+        } else if (ext === "css") {
+          out = out.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>');
+          out = out.replace(/([a-zA-Z\-]+)(\s*:)/g, '<span class="tok-prop">$1</span><span class="tok-punct">$2</span>');
+          out = out.replace(/(#[0-9a-fA-F]{3,8})/g, '<span class="tok-str">$1</span>');
+          out = out.replace(/\b(\d+(\.\d+)?(px|rem|em|%|vh|vw|s|ms|deg)?)\b/g, '<span class="tok-num">$1</span>');
+          out = out.replace(/(^|\n)([.#@]?[a-zA-Z0-9_\-\s,]+)(?=\s*\{)/g, '$1<span class="tok-sel">$2</span>');
+        } else {
+          out = out.replace(/(\/\/.*$)/gm, '<span class="tok-comment">$1</span>');
+          out = out.replace(/(".*?"|'.*?'|`[\s\S]*?`)/g, '<span class="tok-str">$1</span>');
+          out = out.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|new|class|async|await|try|catch|true|false|null|undefined)\b/g, '<span class="tok-kw">$1</span>');
+          out = out.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, '<span class="tok-fn">$1</span>');
+          out = out.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+        }
+        return out + (code.endsWith("\n") ? " " : "");
+      }
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      function createZipBlob(fileMap) {
+        const enc = new TextEncoder(), localParts = [], centralParts = [];
+        let offset = 0;
+        Object.keys(fileMap).forEach(name => {
+          const nb = enc.encode(name), db = enc.encode(fileMap[name] || "");
+          const crc = crc32(db), size = db.length;
+          const lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+          lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
+          lv.setUint16(26, nb.length, true); new Uint8Array(lh, 30).set(nb);
+          localParts.push(new Uint8Array(lh), db);
+          const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true);
+          cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(nb); centralParts.push(new Uint8Array(ch));
+          offset += lh.byteLength + size;
+        });
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new ArrayBuffer(22), ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, Object.keys(fileMap).length, true);
+        ev.setUint16(10, Object.keys(fileMap).length, true);
+        ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+      }
+
+      const workspace = document.getElementById("workspace");
+      const codeInput = document.getElementById("codeInput");
+      const highlightLayer = document.getElementById("highlightLayer");
+      const caretMirror = document.getElementById("caretMirror");
+      const codeLayer = document.getElementById("codeLayer");
+      const lineNumbers = document.getElementById("lineNumbers");
+      const floatingSuggest = document.getElementById("floatingSuggest");
+      const previewStage = document.getElementById("previewStage");
+      const previewScaler = document.getElementById("previewScaler");
+      const previewFrame = document.getElementById("previewFrame");
+      const deviceSelect = document.getElementById("deviceSelect");
+      const sizeBadge = document.getElementById("sizeBadge");
+      const addressBar = document.getElementById("addressBar");
+      const devtools = document.getElementById("devtools");
+      const dtConsoleBody = document.getElementById("dtConsoleBody");
+      const dtConsoleInputRow = document.getElementById("dtConsoleInputRow");
+      const dtInspectBody = document.getElementById("dtInspectBody");
+      const pickModeBtn = document.getElementById("pickModeBtn");
+      const zoomResetBtn = document.getElementById("zoomResetBtn");
+      const explorerDrawer = document.getElementById("explorerDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const projectSelect = document.getElementById("projectSelect");
+      const fileTree = document.getElementById("fileTree");
+      const tabsContainer = document.getElementById("tabsContainer");
+      const recBtn = document.getElementById("recBtn");
+      const menuRecBtn = document.getElementById("menuRecBtn");
+
+      // FULL HD SCREEN RECORDER (Laptop/PC Direct + Safe Mobile Message)
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let activeStream = null;
+
+      async function toggleRecording() {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          alert("Android mobile browsers block webpage screen recording for security. Please use XRecorder or your phone's built-in 1080p Screen Recorder. On Laptop/PC Chrome or Edge, this REC button records directly in Full HD.");
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getDisplayMedia({
+            video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+            audio: true
+          });
+          recordedChunks = [];
+          const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+          mediaRecorder = new MediaRecorder(activeStream, { mimeType: mime });
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = "coding-session-1080p.webm";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+            recBtn.classList.remove("recording"); recBtn.textContent = "● REC";
+            menuRecBtn.classList.remove("recording"); menuRecBtn.textContent = "● Start Full HD Recording";
+          };
+          activeStream.getVideoTracks()[0].onended = () => {
+            if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+          };
+          mediaRecorder.start();
+          recBtn.classList.add("recording"); recBtn.textContent = "■ STOP";
+          menuRecBtn.classList.add("recording"); menuRecBtn.textContent = "■ Stop & Save Video";
+          toggleDrawer(false);
+        } catch (err) {
+          if (err && err.name !== "NotAllowedError") {
+            alert("Could not start recording on this browser. On mobile, use XRecorder or the built-in screen recorder.");
+          }
+        }
+      }
+      recBtn.addEventListener("click", toggleRecording);
+      menuRecBtn.addEventListener("click", toggleRecording);
+
+      function autoGrowEditor() {
+        codeInput.style.height = "auto";
+        const h = Math.max(codeInput.scrollHeight, highlightLayer.scrollHeight, codeLayer.clientHeight || 200);
+        codeInput.style.height = h + "px";
+        highlightLayer.style.height = h + "px";
+        lineNumbers.style.minHeight = h + "px";
+      }
+      function renderHighlight() {
+        const ext = getExt(curProject().activeFile);
+        highlightLayer.innerHTML = highlightCode(codeInput.value, ext);
+        autoGrowEditor();
+      }
+      function toggleDrawer(open) {
+        explorerDrawer.classList.toggle("open", open);
+        drawerBackdrop.classList.toggle("open", open);
+      }
+      function renderProjects() {
+        projectSelect.innerHTML = "";
+        Object.keys(state.projects).forEach(name => {
+          const opt = document.createElement("option");
+          opt.value = name; opt.textContent = name;
+          if (name === state.activeProject) opt.selected = true;
+          projectSelect.appendChild(opt);
+        });
+      }
+      function renderTabs() {
+        const proj = curProject(); tabsContainer.innerHTML = "";
+        Object.keys(proj.files).forEach(fname => {
+          const btn = document.createElement("button");
+          btn.className = "file-tab" + (fname === proj.activeFile ? " active" : "");
+          btn.textContent = fname; btn.addEventListener("click", () => switchFile(fname));
+          tabsContainer.appendChild(btn);
+        });
+      }
+      function renderTree() {
+        const proj = curProject(); fileTree.innerHTML = "";
+        (proj.folders || []).forEach(folder => {
+          const row = document.createElement("div"); row.className = "tree-item-folder";
+          row.innerHTML = `<span>&#128193; ${folder}/</span>`;
+          const del = document.createElement("button"); del.className = "tree-del"; del.textContent = "×";
+          del.addEventListener("click", e => {
+            e.stopPropagation(); proj.folders = proj.folders.filter(f => f !== folder); saveState(); renderTree();
+          });
+          row.appendChild(del); fileTree.appendChild(row);
+        });
+        Object.keys(proj.files).sort().forEach(fname => {
+          const row = document.createElement("div");
+          row.className = "tree-item" + (fname === proj.activeFile ? " active" : "");
+          const label = document.createElement("span"); label.textContent = fname; row.appendChild(label);
+          row.addEventListener("click", () => { switchFile(fname); toggleDrawer(false); });
+          if (Object.keys(proj.files).length > 1) {
+            const del = document.createElement("button"); del.className = "tree-del"; del.textContent = "×";
+            del.addEventListener("click", e => {
+              e.stopPropagation(); delete proj.files[fname];
+              if (proj.activeFile === fname) proj.activeFile = Object.keys(proj.files)[0];
+              saveState(); syncUI(); runPreview();
+            });
+            row.appendChild(del);
+          }
+          fileTree.appendChild(row);
+        });
+      }
+      function switchFile(fname) {
+        const proj = curProject(); proj.files[proj.activeFile] = codeInput.value;
+        proj.activeFile = fname; saveState(); syncUI();
+      }
+      function syncUI() {
+        const proj = curProject();
+        renderProjects(); renderTabs(); renderTree();
+        codeInput.value = proj.files[proj.activeFile] || "";
+        lastSavedVal = codeInput.value;
+        undoStack = [];
+        redoStack = [];
+        updateLineNumbers(); renderHighlight(); hideFloatingSuggest();
+      }
+      function updateOrientation() {
+        const isLandscape = window.innerWidth > window.innerHeight && window.innerWidth >= 600;
+        workspace.classList.toggle("landscape", isLandscape);
+        workspace.classList.toggle("portrait", !isLandscape);
+        document.documentElement.style.setProperty("--split", splitPct + "%");
+        scalePreview(); autoGrowEditor(); hideFloatingSuggest();
+      }
+      function updateLineNumbers() {
+        const count = codeInput.value.split("\n").length;
+        let out = ""; for (let i = 1; i <= count; i++) out += i + "\n";
+        lineNumbers.textContent = out;
+      }
+
+      function scalePreview() {
+        const rect = previewStage.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const availW = Math.max(80, rect.width - 14), availH = Math.max(80, rect.height - 14);
+        let targetW = availW, targetH = availH;
+        const val = deviceSelect.value;
+        if (val !== "fit") {
+          const parts = val.split("x");
+          targetW = parseInt(parts[0], 10); targetH = parseInt(parts[1], 10);
+          if (isRotated) { const t = targetW; targetW = targetH; targetH = t; }
+        }
+        const autoScale = val === "fit" ? 1 : Math.min(availW / targetW, availH / targetH);
+        const finalScale = manualZoom !== null ? manualZoom : autoScale;
+        previewScaler.style.width = targetW + "px"; previewScaler.style.height = targetH + "px";
+        previewScaler.style.transform = "translate(-50%, -50%) scale(" + finalScale.toFixed(4) + ")";
+        const pct = Math.round(finalScale * 100);
+        sizeBadge.textContent = Math.round(targetW) + "×" + Math.round(targetH) + " (" + pct + "%)";
+        zoomResetBtn.classList.toggle("active", manualZoom === null);
+        zoomResetBtn.textContent = manualZoom === null ? "Auto" : pct + "%";
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => { scalePreview(); autoGrowEditor(); }).observe(previewStage);
+      }
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        const cur = manualZoom !== null ? manualZoom : Math.min(1, parseFloat((sizeBadge.textContent.match(/\((\d+)%\)/) || [0, 100])[1]) / 100);
+        manualZoom = Math.min(2.0, +(cur + 0.15).toFixed(2)); scalePreview();
+      });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        const cur = manualZoom !== null ? manualZoom : Math.min(1, parseFloat((sizeBadge.textContent.match(/\((\d+)%\)/) || [0, 100])[1]) / 100);
+        manualZoom = Math.max(0.25, +(cur - 0.15).toFixed(2)); scalePreview();
+      });
+      zoomResetBtn.addEventListener("click", () => { manualZoom = null; scalePreview(); });
+
+      document.getElementById("fontPlusBtn").addEventListener("click", () => {
+        editorFontSize = Math.min(24, editorFontSize + 1);
+        document.documentElement.style.setProperty("--editor-font", editorFontSize + "px");
+        autoGrowEditor();
+      });
+      document.getElementById("fontMinusBtn").addEventListener("click", () => {
+        editorFontSize = Math.max(10, editorFontSize - 1);
+        document.documentElement.style.setProperty("--editor-font", editorFontSize + "px");
+        autoGrowEditor();
+      });
+
+      function buildSrcDoc() {
+        const proj = curProject(), files = proj.files;
+        let entryFile = proj.activeFile.endsWith(".html") ? proj.activeFile : "index.html";
+        if (!files[entryFile]) entryFile = Object.keys(files).find(f => f.endsWith(".html")) || Object.keys(files)[0];
+        addressBar.textContent = "127.0.0.1:5500/" + entryFile;
+        let html = files[entryFile] || "";
+        html = html.replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi, (match, href) => {
+          const key = normalizePath(href);
+          if (/rel=["']stylesheet["']/i.test(match) && files[key] !== undefined) return "<style>/* " + key + " */\n" + files[key] + "</style>";
+          return match;
+        });
+        html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (match, src) => {
+          const key = normalizePath(src);
+          if (files[key] !== undefined) return "<script>/* " + key + " */\n" + files[key].replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+          return match;
+        });
+        const metaViewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
+        const bridge = `<script>
+(function(){
+  const send = (type, payload) => parent.postMessage({ source: "cwp-preview", type, payload }, "*");
+  ["log","warn","error"].forEach(m => {
+    const orig = console[m];
+    console[m] = function(){
+      const msg = Array.from(arguments).map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ");
+      send("console", { level: m, text: msg }); orig.apply(console, arguments);
+    };
+  });
+  window.addEventListener("error", e => send("console", { level: "error", text: e.message }));
+  window.__cwpPick = false;
+  window.addEventListener("message", ev => {
+    if (ev.source !== parent) return;
+    const d = ev.data || {};
+    if (d.type === "setPick") window.__cwpPick = !!d.value;
+    if (d.type === "eval") { try { send("console", { level: "log", text: String(eval(d.code)) }); } catch (err) { send("console", { level: "error", text: err.message }); } }
+    if (d.type === "applyStyle" && window.__cwpSelected) window.__cwpSelected.style[d.prop] = d.val;
+  });
+  document.addEventListener("click", ev => {
+    if (!window.__cwpPick) return; ev.preventDefault(); ev.stopPropagation();
+    const el = ev.target; window.__cwpSelected = el; const cs = getComputedStyle(el);
+    send("picked", { tag: el.tagName.toLowerCase(), id: el.id || "", cls: el.className || "", html: el.outerHTML.slice(0, 350), color: cs.color, background: cs.backgroundColor, fontSize: cs.fontSize, padding: cs.padding });
+  }, true);
+})();
+<\/script>`;
+        return html.includes("</head>") ? html.replace("</head>", metaViewport + bridge + "</head>") : metaViewport + bridge + html;
+      }
+
+      function runPreview() { dtConsoleBody.innerHTML = ""; previewFrame.srcdoc = buildSrcDoc(); scalePreview(); }
+      function scheduleRun() { clearTimeout(runTimer); runTimer = setTimeout(runPreview, 260); }
+
+      function getProjectDynamicSuggestions(ext) {
+        const proj = curProject(), dynamic = [], seen = new Set();
+        const allCss = Object.keys(proj.files).filter(f => f.endsWith(".css")).map(f => proj.files[f]).join("\n");
+        const allHtml = Object.keys(proj.files).filter(f => f.endsWith(".html")).map(f => proj.files[f]).join("\n");
+        if (ext === "html") {
+          (allCss.match(/\.[a-zA-Z_-][a-zA-Z0-9_-]*/g) || []).forEach(c => {
+            const name = c.slice(1);
+            if (!seen.has(name)) { seen.add(name); dynamic.push({ label: name, kind: "CLS", insert: name, cursorOffset: 0 }); }
+          });
+        }
+        if (ext === "js") {
+          [...allHtml.matchAll(/id=["']([^"']+)["']/g)].map(m => m[1]).forEach(id => {
+            if (!seen.has(id)) { seen.add(id); dynamic.push({ label: "#" + id, kind: "ID", insert: `document.getElementById("${id}")`, cursorOffset: 0 }); }
+          });
+        }
+        return dynamic;
+      }
+
+      function getCaretCoords() {
+        caretMirror.style.width = codeInput.clientWidth + "px";
+        const pos = codeInput.selectionStart;
+        const textBefore = codeInput.value.slice(0, pos);
+        caretMirror.innerHTML = escHtml(textBefore) + '<span id="cmMarker">|</span>';
+        const marker = document.getElementById("cmMarker");
+        const rect = marker.getBoundingClientRect();
+        return { left: rect.left, top: rect.top, bottom: rect.bottom };
+      }
+
+      let currentMatches = [], currentWordInfo = null;
+      function hideFloatingSuggest() {
+        floatingSuggest.classList.remove("show");
+        currentMatches = [];
+      }
+      function getCurrentWord() {
+        const pos = codeInput.selectionStart;
+        const before = codeInput.value.slice(0, pos);
+        const match = before.match(/[!a-zA-Z@:\-\.#]+$/);
+        return match ? { word: match[0], start: pos - match[0].length, end: pos } : null;
+      }
+      function applySuggestion(item, info) {
+        const val = codeInput.value;
+        pushHistory(val);
+        codeInput.value = val.slice(0, info.start) + item.insert + val.slice(info.end);
+        const newPos = info.start + item.insert.length - (item.cursorOffset || 0);
+        codeInput.selectionStart = codeInput.selectionEnd = newPos;
+        lastSavedVal = codeInput.value;
+        hideFloatingSuggest();
+        curProject().files[curProject().activeFile] = codeInput.value;
+        saveState(); updateLineNumbers(); renderHighlight(); scheduleRun(); codeInput.focus();
+      }
+      function updateSuggestions() {
+        const info = getCurrentWord();
+        if (!info || info.word.length < 1) { hideFloatingSuggest(); return; }
+        const ext = getExt(curProject().activeFile);
+        const base = BASE_SUGGESTIONS[ext] || BASE_SUGGESTIONS.html;
+        const dynamic = getProjectDynamicSuggestions(ext);
+        const q = info.word.toLowerCase();
+        const matches = [...dynamic, ...base].filter(item => item.label.toLowerCase().includes(q)).slice(0, 10);
+        if (!matches.length) { hideFloatingSuggest(); return; }
+
+        currentMatches = matches; currentWordInfo = info;
+        floatingSuggest.innerHTML = "";
+        matches.forEach((item, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fs-item" + (idx === 0 ? " active" : "");
+          btn.innerHTML = `<span>${item.label}</span><span class="fs-kind">${item.kind}</span>`;
+          btn.addEventListener("pointerdown", e => {
+            e.preventDefault(); applySuggestion(item, info);
+          });
+          floatingSuggest.appendChild(btn);
+        });
+
+        floatingSuggest.classList.add("show");
+        const coords = getCaretCoords();
+        const popW = 220, popH = Math.min(190, matches.length * 32);
+        let x = Math.min(window.innerWidth - popW - 8, Math.max(8, coords.left));
+        let y = coords.bottom + 6;
+        if (y + popH > window.innerHeight - 40) y = Math.max(40, coords.top - popH - 6);
+        floatingSuggest.style.left = x + "px";
+        floatingSuggest.style.top = y + "px";
+      }
+
+      codeInput.addEventListener("keydown", e => {
+        const isCtrl = e.ctrlKey || e.metaKey;
+        if (isCtrl && e.key.toLowerCase() === "z" && !e.shiftKey) {
+          e.preventDefault(); doUndo(); return;
+        }
+        if ((isCtrl && e.key.toLowerCase() === "y") || (isCtrl && e.shiftKey && e.key.toLowerCase() === "z")) {
+          e.preventDefault(); doRedo(); return;
+        }
+        if (isCtrl && e.key === "/") {
+          e.preventDefault(); toggleComment(); return;
+        }
+        if (currentMatches.length && (e.key === "Tab" || e.key === "Enter")) {
+          e.preventDefault(); applySuggestion(currentMatches[0], currentWordInfo);
+        } else if (e.key === "Escape") {
+          hideFloatingSuggest();
+        }
+      });
+
+      codeInput.addEventListener("input", () => {
+        pushHistory(lastSavedVal);
+        lastSavedVal = codeInput.value;
+        curProject().files[curProject().activeFile] = codeInput.value;
+        saveState(); updateLineNumbers(); renderHighlight(); updateSuggestions(); scheduleRun();
+      });
+      codeInput.addEventListener("blur", () => setTimeout(hideFloatingSuggest, 120));
+
+      function logConsole(level, text) {
+        const line = document.createElement("div");
+        line.className = "console-line " + level; line.textContent = "[" + level + "] " + text;
+        dtConsoleBody.appendChild(line); dtConsoleBody.scrollTop = dtConsoleBody.scrollHeight;
+      }
+
+      document.querySelectorAll(".split-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          splitPct = parseInt(btn.dataset.split, 10);
+          document.documentElement.style.setProperty("--split", splitPct + "%");
+          document.querySelectorAll(".split-btn").forEach(b => b.classList.remove("accent"));
+          btn.classList.add("accent");
+          requestAnimationFrame(() => { scalePreview(); autoGrowEditor(); });
+          toggleDrawer(false);
+        });
+      });
+
+      document.getElementById("openMenuBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
+      projectSelect.addEventListener("change", () => { state.activeProject = projectSelect.value; saveState(); syncUI(); runPreview(); });
+
+      document.getElementById("newProjectBtn").addEventListener("click", () => {
+        const name = prompt("New Project Name:", "MyProject"); if (!name || !name.trim()) return;
+        const clean = name.trim(); if (state.projects[clean]) return alert("Project already exists!");
+        state.projects[clean] = {
+          activeFile: "index.html", folders: [],
+          files: {
+            "index.html": `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>${clean}</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>${clean}</h1>\n  <script src="script.js"><\/script>\n</body>\n</html>`,
+            "style.css": "body { font-family: sans-serif; padding: 20px; }",
+            "script.js": `console.log("${clean} loaded!");`
+          }
+        };
+        state.activeProject = clean; saveState(); syncUI(); runPreview();
+      });
+
+      document.getElementById("newFileBtn").addEventListener("click", () => {
+        const name = prompt("New File Path (e.g. about.html or css/custom.css):", "new.html"); if (!name || !name.trim()) return;
+        const clean = normalizePath(name), proj = curProject();
+        if (proj.files[clean] !== undefined) return alert("File already exists!");
+        if (clean.includes("/")) { const folder = clean.split("/")[0]; if (!proj.folders.includes(folder)) proj.folders.push(folder); }
+        proj.files[clean] = ""; proj.activeFile = clean; saveState(); syncUI(); toggleDrawer(false);
+      });
+
+      document.getElementById("newFolderBtn").addEventListener("click", () => {
+        const name = prompt("New Folder Name:", "assets"); if (!name || !name.trim()) return;
+        const clean = name.trim().replace(/\//g, ""), proj = curProject();
+        if (!proj.folders.includes(clean)) proj.folders.push(clean); saveState(); renderTree();
+      });
+
+      document.getElementById("saveFolderBtn").addEventListener("click", async () => {
+        const proj = curProject();
+        if ("showDirectoryPicker" in window) {
+          try {
+            const rootHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+            for (const [path, content] of Object.entries(proj.files)) {
+              const parts = path.split("/"); let dir = rootHandle;
+              for (let i = 0; i < parts.length - 1; i++) dir = await dir.getDirectoryHandle(parts[i], { create: true });
+              const fh = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+              const w = await fh.createWritable(); await w.write(content); await w.close();
+            }
+            alert("Saved all files to selected folder!");
+          } catch (err) { if (err && err.name !== "AbortError") document.getElementById("downloadZipBtn").click(); }
+        } else { document.getElementById("downloadZipBtn").click(); }
+      });
+
+      document.getElementById("downloadZipBtn").addEventListener("click", () => {
+        // Android WebView cannot reliably download Blob URLs; hand the same project data
+        // to the narrow native ZIP/share bridge. Desktop browsers keep the original flow.
+        if (window.AndroidBridge && typeof window.AndroidBridge.exportProject === "function") {
+          window.AndroidBridge.exportProject(JSON.stringify({
+            name: state.activeProject || "project",
+            files: curProject().files
+          }));
+          return;
+        }
+        const blob = createZipBlob(curProject().files), url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url;
+        a.download = (state.activeProject || "project").replace(/\s+/g, "_") + ".zip";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      document.getElementById("symbolBar").addEventListener("click", e => {
+        const btn = e.target.closest(".sym-btn"); if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === "undo") return doUndo();
+        if (action === "redo") return doRedo();
+        if (action === "comment") return toggleComment();
+        const ins = btn.dataset.ins || "", start = codeInput.selectionStart, end = codeInput.selectionEnd;
+        pushHistory(codeInput.value);
+        codeInput.value = codeInput.value.slice(0, start) + ins + codeInput.value.slice(end);
+        codeInput.selectionStart = codeInput.selectionEnd = start + ins.length;
+        lastSavedVal = codeInput.value;
+        codeInput.focus(); codeInput.dispatchEvent(new Event("input"));
+      });
+
+      const resizer = document.getElementById("resizer"); let dragging = false;
+      resizer.addEventListener("mousedown", () => dragging = true);
+      resizer.addEventListener("touchstart", () => dragging = true, { passive: true });
+      window.addEventListener("mousemove", e => {
+        if (!dragging) return;
+        const isLandscape = workspace.classList.contains("landscape");
+        let pct = isLandscape ? (e.clientX / window.innerWidth) * 100 : (e.clientY / window.innerHeight) * 100;
+        splitPct = Math.round(Math.max(25, Math.min(75, pct)));
+        document.documentElement.style.setProperty("--split", splitPct + "%"); scalePreview(); autoGrowEditor();
+      });
+      window.addEventListener("touchmove", e => {
+        if (!dragging) return;
+        const p = e.touches[0], isLandscape = workspace.classList.contains("landscape");
+        let pct = isLandscape ? (p.clientX / window.innerWidth) * 100 : (p.clientY / window.innerHeight) * 100;
+        splitPct = Math.round(Math.max(25, Math.min(75, pct)));
+        document.documentElement.style.setProperty("--split", splitPct + "%"); scalePreview(); autoGrowEditor();
+      }, { passive: true });
+      window.addEventListener("mouseup", () => dragging = false);
+      window.addEventListener("touchend", () => dragging = false);
+
+      document.getElementById("runBtn").addEventListener("click", runPreview);
+      deviceSelect.addEventListener("change", () => { manualZoom = null; scalePreview(); });
+      document.getElementById("rotateBtn").addEventListener("click", () => { isRotated = !isRotated; scalePreview(); });
+      document.getElementById("inspectBtn").addEventListener("click", () => devtools.classList.toggle("open"));
+      document.getElementById("closeDtBtn").addEventListener("click", () => devtools.classList.remove("open"));
+
+      document.querySelectorAll(".dt-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".dt-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const isConsole = tab.dataset.dttab === "console";
+          dtConsoleBody.style.display = isConsole ? "block" : "none";
+          dtConsoleInputRow.style.display = isConsole ? "flex" : "none";
+          dtInspectBody.style.display = isConsole ? "none" : "block";
+        });
+      });
+
+      pickModeBtn.addEventListener("click", () => {
+        pickMode = !pickMode; pickModeBtn.classList.toggle("active", pickMode);
+        previewFrame.contentWindow.postMessage({ type: "setPick", value: pickMode }, "*");
+      });
+
+      document.getElementById("consoleEvalBtn").addEventListener("click", () => {
+        const inp = document.getElementById("consoleEvalInput"); if (!inp.value.trim()) return;
+        previewFrame.contentWindow.postMessage({ type: "eval", code: inp.value }, "*"); inp.value = "";
+      });
+
+      [["edColor", "color"], ["edBg", "background"], ["edFont", "fontSize"], ["edPad", "padding"]].forEach(([id, prop]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          previewFrame.contentWindow.postMessage({ type: "applyStyle", prop, val: e.target.value }, "*");
+        });
+      });
+
+      window.addEventListener("message", ev => {
+        if (ev.source !== previewFrame.contentWindow) return;
+        const d = ev.data; if (!d || d.source !== "cwp-preview") return;
+        if (d.type === "console") logConsole(d.payload.level, d.payload.text);
+        if (d.type === "picked") {
+          pickMode = false; pickModeBtn.classList.remove("active");
+          previewFrame.contentWindow.postMessage({ type: "setPick", value: false }, "*");
+          const p = d.payload;
+          document.getElementById("inspectSummary").textContent = "<" + p.tag + (p.id ? "#" + p.id : "") + (p.cls ? "." + String(p.cls).trim().replace(/\s+/g, ".") : "") + ">";
+          document.getElementById("inspectControls").style.display = "grid";
+          document.getElementById("edColor").value = p.color; document.getElementById("edBg").value = p.background;
+          document.getElementById("edFont").value = p.fontSize; document.getElementById("edPad").value = p.padding;
+          document.getElementById("inspectHtml").textContent = p.html;
+        }
+      });
+
+      syncUI(); updateOrientation(); runPreview();
+      window.addEventListener("resize", updateOrientation);
+    })();
+  </script>
+</body>
+</html>
