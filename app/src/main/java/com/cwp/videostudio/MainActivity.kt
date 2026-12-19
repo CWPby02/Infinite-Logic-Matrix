@@ -113,7 +113,7 @@ private fun InfiniteMatrixApp() {
     }
 
     if (activeMode == null) {
-        HomeScreen(bestScore = bestScore, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start, onBrainTraining = { context.startActivity(Intent(context, BrainTrainingActivity::class.java)) })
+        HomeScreen(bestScore = bestScore, level = level, timed = timed, onTimedChange = { timed = it }, onStart = ::start, onBrainTraining = { context.startActivity(Intent(context, BrainTrainingActivity::class.java)) }, onCodeEditor = { context.startActivity(Intent(context, CodeEditorActivity::class.java)) })
     } else {
         GameScreen(
             mode = activeMode!!,
@@ -136,7 +136,7 @@ private fun InfiniteMatrixApp() {
 }
 
 @Composable
-private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit, onBrainTraining: () -> Unit) {
+private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange: (Boolean) -> Unit, onStart: (GameMode) -> Unit, onBrainTraining: () -> Unit, onCodeEditor: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).background(Blue, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -180,6 +180,19 @@ private fun HomeScreen(bestScore: Int, level: Int, timed: Boolean, onTimedChange
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("Brain Training", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text("Math • Coding Logic • Memory Grid • Focus Timer", color = Muted, fontSize = 10.sp)
+                }
+                Text("›", color = Blue, fontSize = 27.sp)
+            }
+        }
+        Card(onClick = onCodeEditor, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(46.dp).background(Color(0xFFFFF7D6), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                    Text("</>", color = Color(0xFF8A6800), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Code Editor", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("HTML • CSS • JavaScript • Live Preview", color = Muted, fontSize = 10.sp)
                 }
                 Text("›", color = Blue, fontSize = 27.sp)
             }
